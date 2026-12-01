@@ -58,6 +58,8 @@
     { id: "rmit25", title: "RMIT 25th Anniversary Logo", year: "2025", tag: "Education",
       tagline: "A 25th-Anniversary Logo Made from Its Community",
       tags: ["LOGO DESIGN", "IDENTITY DESIGN", "EVENT DESIGN"],
+      caseStudy: "/work/rmit25",
+      hero: { src: "/assets/case-study/rmit25/01-hero.jpg", width: 1920, height: 1080 },
       image: "assets/work/rmit25.jpg", alt: "Billboard 25 Years Of Progress trên mặt tiền gỗ", width: 1920, height: 1080 },
     { id: "dothanh", title: "Việt Cổ Truyện", year: "2026", tag: "Art",
       tagline: "A Digital Home for the Folk Tales of 54 Peoples",
