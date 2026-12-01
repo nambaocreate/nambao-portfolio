@@ -2,6 +2,7 @@
    Giá trị kích thước dưới đây lấy theo site Nam Bảo hiện tại
    (ảnh project landscape 3/2, hero = 100svh trừ padding 140px). */
 .hero-wheel {
+  transform: translateY(-40px);
   --hw-w: clamp(280px, 21vw, 420px);       /* bề rộng mỗi ảnh */
   --hw-ratio: 3 / 2;                         /* tỉ lệ ảnh */
   --hw-radius: 4px;                          /* bo góc ảnh */
