@@ -229,7 +229,9 @@
   column-gap: clamp(24px, 2.5vw, 48px);
   padding-right: calc(var(--pad-l) + var(--shift));
   align-items: center;
-  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  /* Rời chuột: trôi về chậm, êm (0.6s) -> lướt dọc qua nhiều hàng thấy
+     các hàng nối nhau thành làn sóng có đuôi. */
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aw-name,
@@ -254,7 +256,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .aw-row:hover .aw-card { transform: translateX(var(--shift)); }
+  /* Vào chuột: bật ra nhanh (0.28s, khởi đầu mạnh) để lướt nhanh vẫn kịp thấy. */
+  .aw-row:hover .aw-card {
+    transform: translateX(var(--shift));
+    transition-duration: 0.28s;
+  }
 }
 
 
