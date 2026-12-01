@@ -143,3 +143,18 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .others__grid { grid-template-columns: 1fr; }
 .cs-page .hero img { height: auto; }
 }
+
+/* Scrim trắng dưới nav: logo đen đọc được trên mọi hero sáng/tối.
+   Gradient từ nền offwhite gần như đặc xuống trong suốt, cố định
+   ở đầu trang, nằm dưới nav nhưng trên hero. Nền trang vốn là
+   offwhite nên khi cuộn qua hero scrim gần như tàng hình. */
+.cs-page .cs-nav-scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  z-index: 999;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(242, 242, 240, 0.94), rgba(242, 242, 240, 0));
+}

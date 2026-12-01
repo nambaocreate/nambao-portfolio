@@ -45,6 +45,8 @@
     { id: "vore", title: "Vore", year: "2025", tag: "Food & beverage",
       tagline: "A Fine-Dining Brand from a Primordial Universe",
       tags: ["BRAND IDENTITY", "LOGO DESIGN", "ART DIRECTION", "PRINT DESIGN"],
+      caseStudy: "/work/vore",
+      hero: { src: "/assets/case-study/vore/01-hero.jpg", width: 1600, height: 900 },
       image: "assets/work/vore.jpg", alt: "Ba poster của Vore treo trên tường", width: 1600, height: 900 },
     { id: "egg01", title: "EGG:01", year: "2025", tag: "Food & beverage",
       tagline: "A Speculative Luxury Brand for a Naked Egg",
