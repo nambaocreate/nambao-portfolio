@@ -81,6 +81,26 @@
     });
   }
 
+  /* ---------- Awards: cột đơn vị rộng đúng bằng dòng dài nhất ---------- */
+  var awList = document.querySelector(".aw-list");
+  if (awList) {
+    // Mỗi hàng là một grid riêng, nên đo dòng dài nhất của cột kết quả và
+    // cột đơn vị rồi dùng chung, để các cột thẳng hàng từ trên xuống.
+    var widest = function (sel) {
+      var w = 0;
+      awList.querySelectorAll(sel).forEach(function (o) { w = Math.max(w, o.scrollWidth); });
+      return Math.ceil(w + 1);
+    };
+    var measureOrg = function () {
+      var org = widest(".aw-org"), res = widest(".aw-result");
+      if (org > 1) awList.style.setProperty("--org-w", org + "px");
+      if (res > 1) awList.style.setProperty("--res-w", res + "px");
+    };
+    measureOrg();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureOrg);
+    window.addEventListener("resize", measureOrg);
+  }
+
   /* ---------- 2) Expertise ---------- */
   var row = document.querySelector(".exp-row");
   if (row) {
