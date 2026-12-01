@@ -1280,7 +1280,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
     padding: 64px 0 40px;
   }
   .press-row { flex-direction: column; gap: 16px; transform: none !important; }
-  .press-card { flex: 1 1 auto; width: 100%; height: auto; min-height: 320px; transform: none !important; }
+  /* Mobile: mỗi card ghim lại (sticky) khi cuộn tới, card sau trượt
+     lên đè card trước, tạo hiệu ứng stack như bản desktop (ngang). */
+  .press-card { flex: 1 1 auto; width: 100%; height: auto; min-height: 320px; transform: none !important; position: sticky; top: 64px; }
 
   .footer-top { flex-direction: column; gap: 48px; }
   .footer-cols { grid-template-columns: 1fr; gap: 48px; }
@@ -1312,14 +1314,16 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .nav-menu-wrap.is-menu-open .nav-menu {
     transform: scale(.9);
   }
-  .contact-card-flip { height: min(520px, calc(100svh - 120px)); }
+  /* Giữ đúng tỉ lệ thẻ desktop 813:521 (Figma Frame 5), không kéo dài
+     thành thẻ dọc trên điện thoại: cao = rộng x 521/813. */
+  .contact-card-flip { height: auto; aspect-ratio: 813 / 521; }
   .contact-card--front,
   .contact-card--back { padding: 32px 24px 0; }
   .contact-email { font-size: var(--fs-h3); }
   .about { padding-bottom: 40px; }
   .awards { padding-bottom: 40px; }
   .press-card { padding: 28px; }
-  .press-title { font-size: var(--fs-small); }
+  .press-title { font-size: var(--fs-h3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
