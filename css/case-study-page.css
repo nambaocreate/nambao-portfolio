@@ -160,8 +160,10 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
      (scrim đen của TH28 mặc định ẩn, chỉ hiện khi có .is-on).
      Scrim trắng này luôn hiện để logo đen đọc được. */
   opacity: 1;
-  /* Nền đặc (không trong suốt) ở đúng vùng nav (0-80px) để chữ
-     trắng trên ảnh đen như "TAD A" không còn xuyên qua, rồi mờ
-     dần xuống 110px cho mép dưới mềm. */
-  background: linear-gradient(to bottom, #f2f2f0 0%, #f2f2f0 73%, rgba(242, 242, 240, 0) 100%);
+  /* Nền đặc hoàn toàn, không gradient mờ: vùng mờ ở mép dưới vẫn
+     để chữ và ảnh xuyên qua thành bóng mờ khi cuộn. Nền đặc thì
+     nội dung trượt xuống dưới và biến mất gọn như dưới một thanh
+     header, không còn bóng mờ. Màu trùng nền trang nên khi cuộn
+     qua hero nó gần như tàng hình. */
+  background: #f2f2f0;
 }
