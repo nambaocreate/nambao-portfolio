@@ -32,6 +32,12 @@ export function expandToCase(opts) {
   overlay.appendChild(low);
   overlay.appendChild(high);
   document.body.appendChild(overlay);
+  // Thẻ gốc đã nằm phẳng đúng chỗ lớp phủ: ẩn nó đi để chỉ còn một ảnh.
+  if (opts.sourceEl) opts.sourceEl.style.visibility = "hidden";
+  expandToCase.restore = () => {
+    if (opts.sourceEl) opts.sourceEl.style.visibility = "";
+    if (typeof opts.onRestore === "function") opts.onRestore();
+  };
 
   const heroShown = new Promise((resolve) => {
     let done = false;
@@ -64,5 +70,6 @@ export function expandToCase(opts) {
 window.addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   document.querySelectorAll(".wn-expand").forEach((el) => el.remove());
+  if (expandToCase.restore) expandToCase.restore();
   expandToCase.busy = false;
 });

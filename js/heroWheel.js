@@ -199,6 +199,9 @@ export function initHeroWheel(root, options = {}) {
   function tick(_time, deltaMs) {
     const dt = Math.min(deltaMs / 1000, 0.05);
     state.frame++;
+    // Đang đặt phẳng một thẻ để mở project: GSAP điều khiển góc + nghiêng,
+    // không tự quay, không lò xo, không hover.
+    if (state.focusing) { render(); return; }
 
     // quay (tạm dừng quay tự động trong lúc kéo để kéo cảm giác trực tiếp,
     // vòng không tự quay giật lại tay người kéo)
@@ -377,9 +380,38 @@ export function initHeroWheel(root, options = {}) {
     }
     state.dragVel = 0;
   }
+  // ---------- Đặt phẳng một thẻ (trước khi mở project) ----------
+  // Layout "blades": thẻ i nằm ở rotateY(i*step) quanh trục dọc. Thẻ phẳng,
+  // quay mặt ra người xem khi góc tổng (angle + i*step) là bội của 180°
+  // (0° = mặt trước ở bên phải trục, 180° = mặt sau ở bên trái, mặt sau là
+  // bản sao ảnh nên nhìn vẫn đúng chiều). Xoay đường ngắn nhất tới đó,
+  // đồng thời đưa nghiêng 3 trục về 0 và bỏ hiệu ứng nhô ra của hover.
+  function focusItem(item) {
+    const i = items.indexOf(item);
+    const step = 360 / items.length;
+    const t = state.angle + i * step;
+    const k = Math.round(t / 180);
+    const target = state.angle - (t - 180 * k);
+    const faceBack = ((k % 2) + 2) % 2 === 1;
+    state.focusing = true;
+    state.boost = 0;
+    state.dragging = false;
+    if (state.hovered) setHover(null);
+    root.style.cursor = '';
+    const dur = reduceMotion ? 0 : 0.7;
+    const card = item.querySelector('.hw-card');
+    return new Promise((resolve) => {
+      const tl = gsap.timeline({ onUpdate: render, onComplete: () => { render(); resolve(faceBack); } });
+      tl.to(state, { angle: target, duration: dur, ease: 'power3.inOut' }, 0)
+        .to([state.rx, state.ry, state.rz], { v: 0, duration: dur, ease: 'power3.inOut' }, 0)
+        .to(card, { x: 0, y: 0, z: 0, scale: 1, duration: dur, ease: 'power3.inOut', overwrite: 'auto' }, 0);
+    });
+  }
+  function unfocus() { state.focusing = false; }
+
   function onClick(e) {
     // Bỏ qua click ngay sau một lần kéo thật (tránh mở link do vô tình kéo qua card)
-    if (state.dragDist > 5) return;
+    if (state.dragDist > 5 || state.focusing) return;
     // Không dùng e.target / state.hovered: pointerdown đã gọi setHover(null)
     // (chuẩn bị kéo) và setPointerCapture làm click rơi vào root, nên lấy
     // card thật nằm dưới con trỏ lúc bấm.
@@ -388,8 +420,13 @@ export function initHeroWheel(root, options = {}) {
     if (item && item.dataset.href) {
       // Trang chủ truyền onOpen để chạy hiệu ứng phóng ảnh ra hero của project
       // (js/expand-to-case.js); không có thì chuyển trang thẳng như trước.
-      if (typeof o.onOpen === 'function') o.onOpen(item, item.querySelector('img'), e);
-      else window.location.href = item.dataset.href;
+      if (typeof o.onOpen === 'function') {
+        // Đặt phẳng thẻ trước, rồi mới phóng ra từ đúng mặt đang hiện.
+        focusItem(item).then((faceBack) => {
+          const face = item.querySelector(faceBack ? '.hw-back' : '.hw-front') || item.querySelector('.hw-front');
+          o.onOpen(item, face.querySelector('img'), face, unfocus);
+        });
+      } else window.location.href = item.dataset.href;
     }
   }
 
