@@ -470,6 +470,15 @@
     var dir = index > current ? 1 : -1;
     var prev = current;
     current = index;
+    // Tốc độ tự thích ứng: lần chuyển tới dồn dập (cách lần trước < 0.45s,
+    // tức đang cuộn nhanh / dài) thì chạy nhanh gấp đôi và gần như không so
+    // le, để chồng ảnh trôi liền theo tay thay vì liên tục bị cắt ngang giữa
+    // một hiệu ứng dài. Cuộn từng nấc chậm vẫn giữ hiệu ứng đầy đủ.
+    var tNow = now();
+    var rush = tNow - (goTo.last || 0) < 450;
+    goTo.last = tNow;
+    var K = rush ? 0.5 : 1;          // hệ số thời lượng
+    var SK = rush ? 0.35 : 1;        // hệ số so le
     measure();
     animateInfo(0.1, dir);
 
@@ -483,7 +492,7 @@
     // - Card ẩn cả trước lẫn sau (đã rơi / dự trữ) thì đặt thẳng, không
     //   bay qua màn hình rồi mờ đi.
     var risers = dir < 0 ? Math.min(prev - current - 1, LAYERS) : 0;   // rel lớn nhất của tờ bay lên
-    var longest = DUR;
+    var longest = DUR * K;
     list.forEach(function (p, i) {
       var c = cards[p.id];
       var from = c.kind;
@@ -501,7 +510,7 @@
 
       c.el.style.visibility = "";
       var delay = 0;
-      var dur = DUR;
+      var dur = DUR * K;
       var ease = EASE;
 
       if (dir > 0) {
@@ -509,15 +518,15 @@
           // Rơi xuống: tờ trước rơi trước, các tờ sau rơi theo, z giữ thứ tự chồng.
           // Tờ đang ở lớp sau thì rơi luôn ở cỡ hiện tại, không phình to ra.
           var order = i - prev;   // 0 = tờ đang đứng trước
-          delay = order * STAGGER;
-          dur = DUR * 0.85;
+          delay = order * STAGGER * SK;
+          dur = DUR * 0.85 * K;
           ease = "power3.in";
           s.scale = gsap.getProperty(c.el, "scale");
           s.r = parseFloat(c.el.style.getPropertyValue("--r")) || s.r;
           gsap.set(c.el, { zIndex: 140 - order });
         } else {
           // Cả chồng tiến lên sau khi tờ trước bắt đầu rơi, nằm dưới các tờ đang rơi.
-          delay = Math.min(index - prev, 3) * STAGGER * 0.6 + 0.08;
+          delay = (Math.min(index - prev, 3) * STAGGER * 0.6 + 0.08) * SK;
           gsap.set(c.el, { zIndex: s.z });
           if (from === "reserve" || from === "out") gsap.set(c.el, tweenVars(stateFor(LAYERS + 1)));
         }
@@ -525,7 +534,7 @@
         if (from === "past") {
           // Bay lên từ dưới, ngược thứ tự lúc rơi: tờ sâu lên trước, tờ trước lên sau cùng.
           var rel = i - current;
-          delay = (risers - rel) * STAGGER;
+          delay = (risers - rel) * STAGGER * SK;
           ease = "power3.out";
           gsap.set(c.el, { zIndex: 140 - rel, rotation: (i % 2 ? 2.5 : -2.5) });
         } else {
