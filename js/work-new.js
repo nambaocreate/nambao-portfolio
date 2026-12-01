@@ -754,20 +754,21 @@
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  /* ---------- Lăn chuột: 1 nấc = 1 dự án (màn rộng) ----------
-     Mỗi "cử chỉ" đi đúng 1 dự án. Một cử chỉ mới bắt đầu khi:
-     - đổi chiều lăn (xuống -> lên đi ngay, không bị nuốt), hoặc
-     - nghỉ quá WHEEL_GAP (hết một lần vuốt touchpad / hết quán tính), hoặc
-     - là một nấc chuột (deltaMode dòng, hoặc delta lớn và cách nấc trước
-       > NOTCH_GAP): lăn 3 nấc liền tay = 3 dự án, không gộp thành 1.
-     Touchpad vuốt liên tục (sự kiện ~16ms, delta nhỏ) vẫn là 1 cử chỉ,
-     kể cả phần quán tính, nên không trượt quá nhiều dự án. */
-  var WHEEL_GAP = 160;
-  var NOTCH_GAP = 35;
-  var lastWheel = 0;
+  /* ---------- Lăn chuột / touchpad: 1 ý định = 1 dự án (màn rộng) ---------- */
+  var lastWheel = -1e9;
   var lastSign = 0;
   var gestureUsed = false;
   var wheelAccum = 0;
+  var wheelHist = [];      // |delta| của ~6 sự kiện gần nhất
+  var wheelTrigT = -1e9;   // lúc cử chỉ hiện tại đã đi 1 dự án
+  // Một "ý định cuộn mới" (mỗi cái đi đúng 1 dự án) khi:
+  // - đổi chiều; hoặc
+  // - nghỉ > 60ms (chuột lăn từng nấc, kể cả chuột lăn mượt gửi delta nhỏ
+  //   ~33 mỗi nấc; trước đây ngưỡng 160ms gộp các nấc này làm 1 nên bị nuốt); hoặc
+  // - nấc lớn (|delta| >= 50) cách nấc trước > 35ms; hoặc
+  // - touchpad: quán tính đang ở mức thấp mà lực bỗng gấp đôi (cú vuốt mới
+  //   bắt đầu khi quán tính cú trước chưa dứt; trước đây bị coi là cùng một cử chỉ).
+  // Quán tính của một cú vuốt (delta giảm dần, có nhiễu) vẫn chỉ là 1 dự án.
   window.addEventListener("wheel", function (event) {
     if (!isPinnedLayout()) return;
     if (document.body.classList.contains("contact-open")) return;
@@ -780,17 +781,24 @@
     var t = now();
     var gap = t - lastWheel;
     var sign = dy > 0 ? 1 : -1;
-    var notch = event.deltaMode === 1 || Math.abs(dy) >= 50;
-    if (gap > WHEEL_GAP || sign !== lastSign || (notch && gap > NOTCH_GAP)) {
+    var abs = Math.abs(dy);
+    var notch = event.deltaMode === 1 || abs >= 50;
+    var minRecent = wheelHist.length ? Math.min.apply(null, wheelHist) : 0;
+    var spike = gestureUsed && wheelHist.length >= 3 && t - wheelTrigT > 150 && abs > minRecent * 2 + 4;
+    if (sign !== lastSign || gap > 60 || (notch && gap > 35) || spike) {
       gestureUsed = false;
       wheelAccum = 0;
+      wheelHist = [];
     }
     lastWheel = t;
     lastSign = sign;
+    wheelHist.push(abs);
+    if (wheelHist.length > 6) wheelHist.shift();
     if (gestureUsed) return;
     wheelAccum += dy;
     if (Math.abs(wheelAccum) < 8) return;
     gestureUsed = true;
+    wheelTrigT = t;
     request(sign);
   }, { passive: false });
 
