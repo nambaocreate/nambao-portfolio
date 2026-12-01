@@ -34,35 +34,39 @@
   var gsap = window.gsap;
 
   /* ---------- Dữ liệu: Independent Works ----------
-     tagline: dòng hiện ở mục lục. Vore, EGG:01, RMIT lấy đúng Figma;
-     Tuổi Hồng 28 lấy từ subtitle case study; còn lại là BẢN NHÁP,
-     Bảo duyệt rồi sửa thẳng ở đây. */
+     QUY TẮC TAGLINE (01/12/2026): tagline ở mục lục phải khớp đúng với
+     subtitle của case study của chính dự án đó. Mỗi lần đổi tagline thì
+     đổi ở cả hai chỗ: case study (Figma hoặc trang web) và ở đây.
+     Nguồn hiện tại: Vore + RMIT25 lấy subtitle trong Figma; EGG:01 lấy
+     tag ở trang case study live; TH28 lấy subtitle case study; Việt Cổ
+     Truyện, Tad.atelier, VIBE lấy theo concept dự án, và khi dựng case
+     study Figma thì dùng đúng dòng này làm subtitle. */
   var INDEPENDENT = [
     { id: "vore", title: "Vore", year: "2025", tag: "Food & beverage",
-      tagline: "Progressive lens on Vietnamese Fine-dining",
+      tagline: "A primordial universe",
       tags: ["BRAND IDENTITY", "LOGO DESIGN", "ART DIRECTION", "PRINT DESIGN"],
       image: "assets/work/vore.jpg", alt: "Ba poster của Vore treo trên tường", width: 1600, height: 900 },
     { id: "egg01", title: "EGG:01", year: "2025", tag: "Food & beverage",
-      tagline: "Fictional luxury egg brand",
+      tagline: "Exclusively for the elite",
       caseStudy: "/work/egg-01",
       hero: { src: "/assets/case-study/egg-01/01-hero.jpg", width: 1920, height: 1860 },
       heroFull: true,
       tags: ["BRAND IDENTITY", "PACKAGING DESIGN", "PRODUCT DESIGN", "ART DIRECTION"],
       image: "assets/work/egg01.jpg", alt: "Hộp bạc EGG:01 cạnh chai thủy tinh gân sóng có lòng đỏ cam", width: 1400, height: 1356 },
     { id: "rmit25", title: "RMIT 25th Anniversary Logo", year: "2025", tag: "Education",
-      tagline: "Not another logo",
+      tagline: "25 years of progress",
       tags: ["LOGO DESIGN", "IDENTITY DESIGN", "EVENT DESIGN"],
       image: "assets/work/rmit25.jpg", alt: "Billboard 25 Years Of Progress trên mặt tiền gỗ", width: 1920, height: 1080 },
     { id: "dothanh", title: "Việt Cổ Truyện", year: "2026", tag: "Art",
-      tagline: "Vietnamese folk tales, redrawn for the web",
+      tagline: "Folk tales under one roof",
       tags: ["BRAND IDENTITY", "ILLUSTRATION", "WEB DESIGN", "ART DIRECTION"],
       image: "assets/work/dothanh.jpg", alt: "Laptop chạy website Phố Việt Cổ Truyện", width: 1393, height: 853 },
     { id: "tad", title: "Tad.atelier", year: "2025", tag: "Architecture",
-      tagline: "A quiet mark for an architecture studio",
+      tagline: "Architecture for Humanity",
       tags: ["BRAND IDENTITY", "LOGO DESIGN", "ART DIRECTION"],
       image: "assets/work/tad.jpg", alt: "Board tổng hợp các dự án của Tad.atelier", width: 1400, height: 989 },
     { id: "vibe", title: "VIBE Expo", year: "2026", tag: "Architecture",
-      tagline: "An expo you can walk through",
+      tagline: "A tagline you can walk through",
       tags: ["BRAND IDENTITY", "EVENT DESIGN", "EXHIBITION DESIGN", "STAGE DESIGN"],
       image: "assets/work/vibe.jpg", alt: "Render 3D sảnh expo cam của VIBE", width: 1000, height: 558 },
     { id: "th28", title: "Tuổi Hồng 28", year: "2024", tag: "Entertainment",
