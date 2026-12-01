@@ -380,36 +380,53 @@ export function initHeroWheel(root, options = {}) {
     }
     state.dragVel = 0;
   }
-  // ---------- Đặt phẳng một thẻ (trước khi mở project) ----------
+  // ---------- Chụp tư thế 3D của thẻ để mở project ----------
   // Layout "blades": thẻ i nằm ở rotateY(i*step) quanh trục dọc. Thẻ phẳng,
-  // quay mặt ra người xem khi góc tổng (angle + i*step) là bội của 180°
-  // (0° = mặt trước ở bên phải trục, 180° = mặt sau ở bên trái, mặt sau là
-  // bản sao ảnh nên nhìn vẫn đúng chiều). Xoay đường ngắn nhất tới đó,
-  // đồng thời đưa nghiêng 3 trục về 0 và bỏ hiệu ứng nhô ra của hover.
-  function focusItem(item) {
+  // quay mặt ra người xem khi góc tổng t = angle + i*step là bội của 180°
+  // (k chẵn = mặt trước, k lẻ = mặt sau, mặt sau là bản sao nên vẫn đúng
+  // chiều). Ta đo TỨC THÌ khung chữ nhật của thẻ ở tư thế phẳng (đặt góc
+  // + nghiêng về phẳng, render, đo, rồi trả lại ngay trong cùng một khung
+  // hình nên không thấy), và trả về độ lệch hiện tại so với tư thế đó:
+  // nghiêng cụm (rx, ry, rz) + xoay quanh trục (rel). Lớp phóng bắt đầu ở
+  // khung phẳng nhưng xoay sẵn đúng các góc đó quanh tâm vòng (cùng phối
+  // cảnh), nên trông y hệt thẻ đang nghiêng; rồi vừa xoay về 0 vừa phóng.
+  function capturePose(item) {
     const i = items.indexOf(item);
     const step = 360 / items.length;
     const t = state.angle + i * step;
     const k = Math.round(t / 180);
-    const target = state.angle - (t - 180 * k);
+    const rel = t - 180 * k;
     const faceBack = ((k % 2) + 2) % 2 === 1;
+    const card = item.querySelector('.hw-card');
+    gsap.killTweensOf(card);              // đóng băng hiệu ứng hover đang chạy dở
+    const face = item.querySelector(faceBack ? '.hw-back' : '.hw-front') || item.querySelector('.hw-front');
+
+    const saved = { angle: state.angle, rx: state.rx.v, ry: state.ry.v, rz: state.rz.v };
+    state.angle = saved.angle - rel; state.rx.v = 0; state.ry.v = 0; state.rz.v = 0;
+    render();
+    const flat = face.getBoundingClientRect();
+    state.angle = saved.angle; state.rx.v = saved.rx; state.ry.v = saved.ry; state.rz.v = saved.rz;
+    render();
+
+    const rr = root.getBoundingClientRect();
+    const persp = parseFloat(getComputedStyle(root).perspective) || 1100;
+    return {
+      face, faceBack,
+      rect: { left: flat.left, top: flat.top, width: flat.width, height: flat.height },
+      pose: { perspective: persp, cx: rr.left + rr.width / 2, cy: rr.top + rr.height / 2,
+              rx: saved.rx, ry: saved.ry, rz: saved.rz, rel },
+    };
+  }
+
+  // Đóng băng vòng ngay khi bấm: không quay, không nghiêng theo chuột;
+  // thẻ khác + caption 2 bên mờ đi ngay (css: .hw-opening).
+  function freezeFor(item) {
     state.focusing = true;
     state.boost = 0;
     state.dragging = false;
-    // Bấm là các thẻ khác + caption 2 bên mờ đi ngay (css: .hw-opening).
     root.classList.add('hw-opening');
     item.classList.add('is-opening');
-    if (state.hovered) setHover(null);
     root.style.cursor = '';
-    // Ngắn và dứt khoát: đặt phẳng trong ~0.35s rồi phóng ngay.
-    const dur = reduceMotion ? 0 : 0.35;
-    const card = item.querySelector('.hw-card');
-    return new Promise((resolve) => {
-      const tl = gsap.timeline({ onUpdate: render, onComplete: () => { render(); resolve(faceBack); } });
-      tl.to(state, { angle: target, duration: dur, ease: 'power2.out' }, 0)
-        .to([state.rx, state.ry, state.rz], { v: 0, duration: dur, ease: 'power2.out' }, 0)
-        .to(card, { x: 0, y: 0, z: 0, scale: 1, duration: dur, ease: 'power2.out', overwrite: 'auto' }, 0);
-    });
   }
   function unfocus() {
     state.focusing = false;
@@ -429,11 +446,12 @@ export function initHeroWheel(root, options = {}) {
       // Trang chủ truyền onOpen để chạy hiệu ứng phóng ảnh ra hero của project
       // (js/expand-to-case.js); không có thì chuyển trang thẳng như trước.
       if (typeof o.onOpen === 'function') {
-        // Đặt phẳng thẻ trước, rồi mới phóng ra từ đúng mặt đang hiện.
-        focusItem(item).then((faceBack) => {
-          const face = item.querySelector(faceBack ? '.hw-back' : '.hw-front') || item.querySelector('.hw-front');
-          o.onOpen(item, face.querySelector('img'), face, unfocus);
-        });
+        // Chụp tư thế ngay lúc bấm rồi phóng luôn: xoay thẳng + phóng to
+        // diễn ra cùng một lúc (js/expand-to-case.js, opts.pose).
+        freezeFor(item);
+        const shot = capturePose(item);
+        if (state.hovered) setHover(null);
+        o.onOpen(item, shot.face.querySelector('img'), shot.face, unfocus, shot);
       } else window.location.href = item.dataset.href;
     }
   }

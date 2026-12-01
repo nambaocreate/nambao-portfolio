@@ -382,12 +382,13 @@
       layout: "blades", backface: "visible", tilt: { z: 0 }, pointerTilt: { z: 0 }, sway: 0,
       // heroWheel đã đặt phẳng thẻ trước khi gọi onOpen; face là mặt đang
       // hiện (trước hoặc sau), lớp phủ đặt khít lên đúng nó rồi mới phóng.
-      onOpen(item, img, face, unfocus) {
+      onOpen(item, img, face, unfocus, shot) {
         const cursor = document.querySelector(".cursor");
         if (cursor) cursor.style.opacity = "0";
         expandToCase({
           href: item.dataset.href,
-          rect: (face || img).getBoundingClientRect(),
+          rect: shot ? shot.rect : (face || img).getBoundingClientRect(),
+          pose: shot ? shot.pose : null,
           lowSrc: img ? (img.currentSrc || img.src) : item.dataset.hero,
           heroSrc: item.dataset.hero,
           heroW: +item.dataset.heroW,
@@ -395,8 +396,8 @@
           heroFull: item.dataset.heroFull === "1",
           radius: getComputedStyle(face || img).borderRadius,
           sourceEl: item.querySelector(".hw-card"),
-          duration: 0.6,
-          ease: "power4.out",
+          duration: 0.7,
+          ease: "power3.out",
           onRestore: unfocus
         });
       }

@@ -52,13 +52,37 @@ export function expandToCase(opts) {
   });
 
   const r = opts.rect || { left: vw / 2 - 200, top: vh / 2 - 150, width: 400, height: 300 };
-  gsap.set(overlay, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: opts.radius || "6px" });
+  const r0 = parseFloat(opts.radius) || 6;
+  const dur = reduce ? 0 : (opts.duration || 0.75);
+  const ease = opts.ease || "expo.inOut";
+
+  // opts.pose (trang chủ): thẻ đang nghiêng trong vòng 3D. Lớp phủ bắt đầu
+  // ở khung "phẳng" của thẻ nhưng xoay sẵn đúng góc hiện tại quanh tâm vòng
+  // (cùng phối cảnh), nên trông y hệt thẻ; rồi MỘT chuyển động vừa xoay về
+  // 0 vừa phóng ra hero. Tâm xoay giữ cố định trên màn hình (tính lại theo
+  // khung mỗi khung hình), nên đường đi liền mạch.
+  const pose = opts.pose;
+  overlay.style.transformStyle = "flat";
+  const s = { l: r.left, t: r.top, w: r.width, h: r.height, br: r0, p: 1 };
+  function apply() {
+    overlay.style.left = s.l + "px";
+    overlay.style.top = s.t + "px";
+    overlay.style.width = s.w + "px";
+    overlay.style.height = s.h + "px";
+    overlay.style.borderRadius = s.br + "px";
+    if (pose) {
+      overlay.style.transformOrigin = (pose.cx - s.l) + "px " + (pose.cy - s.t) + "px";
+      overlay.style.transform = s.p > 0.0005
+        ? "perspective(" + pose.perspective + "px) rotateX(" + pose.rx * s.p + "deg) rotateY(" + pose.ry * s.p +
+          "deg) rotateZ(" + pose.rz * s.p + "deg) rotateY(" + pose.rel * s.p + "deg)"
+        : "none";
+    }
+  }
+  apply();
 
   const expanded = new Promise((resolve) => {
-    // Mặc định như trang Work (0.75s expo.inOut). Trang chủ truyền
-    // duration/ease riêng để ảnh bung ra ngay, không đứng ở cỡ nhỏ.
-    gsap.to(overlay, { left: 0, top: 0, width: vw, height: targetH, borderRadius: 0,
-      duration: reduce ? 0 : (opts.duration || 0.75), ease: opts.ease || "expo.inOut", onComplete: resolve });
+    gsap.to(s, { l: 0, t: 0, w: vw, h: targetH, br: 0, p: 0, duration: dur, ease: ease,
+      onUpdate: apply, onComplete: () => { apply(); resolve(); } });
   });
 
   try { sessionStorage.setItem("cs-enter", "1"); } catch (e) {}
