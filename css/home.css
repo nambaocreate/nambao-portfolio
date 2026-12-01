@@ -168,20 +168,9 @@
 }
 
 .exp-card.is-active .exp-panel { right: calc(var(--imgw) - 10px); }
-/* Reveal từng phần: ảnh hiện trước, panel chữ hiện sau 150ms.
-   Gộp transition của reveal với transition mở/đóng của card (ảnh
-   trượt transform, panel co right) để reveal không ghi đè motion. */
-.js .exp-img.reveal--fade {
-  transition: opacity 0.7s ease, transform var(--exp-dur) var(--exp-ease);
-  transition-delay: var(--d, 0ms), 0s;
-}
-.js .exp-panel.reveal {
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s var(--ease-out),
-    right var(--exp-dur) var(--exp-ease);
-  transition-delay: calc(var(--d, 0ms) + 150ms), calc(var(--d, 0ms) + 150ms), 0s;
-}
+/* Awards (mobile): số năm reveal sau khi hàng bắt đầu hiện 100ms,
+   để thấy rõ năm trượt lên riêng. */
+.js .aw-year-sr.reveal { transition-delay: calc(var(--d, 0ms) + 100ms); }
 .exp-card.is-active .exp-img { transform: none; }
 .exp-card.is-active .exp-desc { transform: none; }
 
