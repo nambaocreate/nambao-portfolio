@@ -29,7 +29,7 @@
 .intro .section-label { margin-bottom: 20px; }
 
 .intro-body p {
-  font-size: clamp(22px, 2.083vw, 40px); /* 40px ở 1920 */
+  font-size: var(--fs-h2); /* 40px ở 1920 */
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -146,10 +146,10 @@
   line-height: 0.9;
   letter-spacing: -0.02em;
 }
-.exp-num { font-size: clamp(14px, 1.04vw, 20px); }
+.exp-num { font-size: var(--fs-body); }
 .exp-title {
   margin-top: clamp(10px, 0.9vw, 16px);
-  font-size: clamp(24px, 2.083vw, 40px);
+  font-size: var(--fs-h2);
   white-space: nowrap;
 }
 
@@ -160,7 +160,7 @@
 }
 .exp-desc {
   max-width: 34ch;
-  font-size: clamp(13px, 0.833vw, 16px);
+  font-size: var(--fs-small);
   font-weight: 500;
   line-height: 1.3;
   transform: translateY(105%);
@@ -204,7 +204,7 @@
 }
 
 .aw-year {
-  font-size: 14.4px; /* 60% của 24px (Figma) */
+  font-size: var(--fs-small); /* 60% của 24px (Figma) */
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.05em;
@@ -238,7 +238,7 @@
 .aw-result,
 .aw-cat,
 .aw-org {
-  font-size: 14.4px; /* 60% của 24px (Figma) */
+  font-size: var(--fs-small); /* 60% của 24px (Figma) */
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -287,8 +287,8 @@
   .aw-row { height: auto; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.15); }
   .aw-under { display: none; }
   .aw-card { position: static; display: block; padding: 0; transform: none !important; background: none; }
-  .aw-year-sr { position: static; width: auto; height: auto; clip: auto; display: block; font-size: 13px; font-style: italic; margin-bottom: 4px; }
-  .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: 14.4px; }
+  .aw-year-sr { position: static; width: auto; height: auto; clip: auto; display: block; font-size: var(--fs-label); font-style: italic; margin-bottom: 4px; }
+  .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: var(--fs-small); }
   .aw-cat { opacity: 0.6; }
   .aw-result { opacity: 0.6; margin-top: 2px; }
   .aw-org { opacity: 0.6; margin-top: 4px; }

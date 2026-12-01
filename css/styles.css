@@ -143,6 +143,24 @@
    ============================================================ */
 
 :root {
+  /* ===== Type system (một thang duy nhất cho toàn site) =====
+     Đo ở khổ 1920; cỡ lớn co giãn theo bề ngang màn hình.
+     display  84  tên dự án lớn đầu trang case study
+     h2       40  intro trang chủ, thẻ Expertise, tên dự án trang Work
+     h3       24  tiêu đề chương, tiêu đề thẻ Press, Other projects, lead
+     body     18  chữ nội dung
+     small    14  awards, thông tin dự án, mô tả thẻ, mục lục
+     label    12  nhãn section, link nav/footer, caption
+     micro    11  năm, tên báo, nhãn meta nhỏ
+     Độ đậm: 400 nội dung, 500 nhãn / giao diện, 600 tiêu đề. */
+  --fs-display: clamp(44px, 4.375vw, 84px);
+  --fs-h2: clamp(26px, 2.083vw, 40px);
+  --fs-h3: clamp(18px, 1.25vw, 24px);
+  --fs-body: clamp(15px, 0.9375vw, 18px);
+  --fs-small: 14px;
+  --fs-label: 12px;
+  --fs-micro: 11px;
+
   --hero-bg: #f2f2f0;   /* Hero: trắng xám offwhite trung tính, không ám vàng (v12, trước là tan #b1907e) */
   --green: #14b244;      /* About, Press card 1 (Figma style Green/About) */
   --orange: #e67021;     /* Footer, Press card 2, 4 (Figma style Orange/Footer) */
@@ -175,7 +193,7 @@ a { color: inherit; }
 ul { list-style: none; }
 
 .section-label {
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -279,7 +297,7 @@ ul { list-style: none; }
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -413,7 +431,7 @@ ul { list-style: none; }
 .nav-pill {
   display: block;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 400;
   line-height: 1.21;
   text-transform: uppercase;
@@ -666,7 +684,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .contact-label {
-  font-size: 15px;
+  font-size: var(--fs-small);
   font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -678,8 +696,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   border: 0;
   background: none;
   font-family: inherit;
-  font-size: clamp(24px, 4.2vw, 44px);
-  font-weight: 700;
+  font-size: var(--fs-h2);
+  font-weight: 600;
   line-height: 1.15;
   text-align: left;
   color: #000;
@@ -692,7 +710,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   gap: 5px;
   height: 18px;
   margin-top: 0;
-  font-size: 13px;
+  font-size: var(--fs-label);
   font-weight: 400;
   color: #0c6a28;
   opacity: 0;
@@ -782,7 +800,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .about-body p {
-  font-size: clamp(18px, 1.72vw, 33px);
+  font-size: var(--fs-h2);
   font-weight: 600;
   line-height: 1.21;
 }
@@ -804,14 +822,14 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .about-column h3 {
-  font-size: 18px;
+  font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.21;
   margin-bottom: 12px;
 }
 
 .about-column li {
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 600;
   line-height: 1.2;
   padding: 6px 0;
@@ -841,7 +859,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .awards-table th {
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.19;
   text-align: left;
@@ -849,7 +867,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .awards-table td {
-  font-size: 15px;
+  font-size: var(--fs-small);
   font-weight: 500;
   line-height: 1.21;
   padding: 24px 8px 24px 0;
@@ -955,7 +973,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .press-year {
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.19;
   color: var(--ink);
@@ -963,7 +981,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .press-title {
   margin-top: 12px;
-  font-size: 21px;
+  font-size: var(--fs-h3);
   font-weight: 600;
   line-height: 1.22;
   color: var(--ink-soft);
@@ -978,14 +996,14 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .press-outlet {
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   font-weight: 500;
   line-height: 1.22;
   color: var(--ink-soft);
 }
 
 .press-read {
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.22;
   color: var(--ink-soft);
@@ -1015,7 +1033,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .footer-copy {
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -1033,7 +1051,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
    margin-top 8px) — tiêu đề footer giống hệt nhau ở mọi trang. */
 .footer .footer-col-title,
 .footer .footer-touch-title {
-  font-size: 18px;
+  font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.21;
   letter-spacing: normal;
@@ -1041,7 +1059,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .footer-links li {
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -1049,7 +1067,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .footer-links a,
 .footer-email {
-  font-size: 12px;
+  font-size: var(--fs-label);
   font-weight: 600;
   line-height: 1.2;
   color: inherit;
@@ -1177,7 +1195,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -1203,7 +1221,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Đĩa "Coming Soon": cùng cỡ 120px với đĩa Open/Read/View cho
    consistent; chữ 8px vẫn vừa trong đĩa 120px. */
 .cursor--soon { width: 120px; height: 120px; }
-.cursor--soon [data-cursor-label="soon"] { opacity: 1; font-size: 8px; }
+.cursor--soon [data-cursor-label="soon"] { opacity: 1; font-size: var(--fs-micro); }
 
 @media (hover: none) {
   .cursor { display: none; }
@@ -1245,7 +1263,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .awards-table td::before {
     content: attr(data-label);
     display: block;
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     font-weight: 600;
     opacity: 0.55;
   }
@@ -1295,11 +1313,11 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .contact-card-flip { height: min(520px, calc(100svh - 120px)); }
   .contact-card--front,
   .contact-card--back { padding: 32px 24px 0; }
-  .contact-email { font-size: 21px; }
+  .contact-email { font-size: var(--fs-h3); }
   .about { padding-bottom: 40px; }
   .awards { padding-bottom: 40px; }
   .press-card { padding: 28px; }
-  .press-title { font-size: 16.5px; }
+  .press-title { font-size: var(--fs-small); }
 }
 
 @media (prefers-reduced-motion: reduce) {

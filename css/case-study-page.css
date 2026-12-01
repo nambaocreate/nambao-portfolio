@@ -64,12 +64,12 @@ html::-webkit-scrollbar { display: none; }
   padding-top: clamp(60px, 6.25vw, 120px);
 }
 .cs-page .case-title h1, .cs-page .case-title__tag {
-  font-size: clamp(44px, 4.375vw, 84px);
-  font-weight: 800; letter-spacing: -0.04em; line-height: 1.05;
+  font-size: var(--fs-display);
+  font-weight: 600; letter-spacing: -0.04em; line-height: 1.05;
 }
-.cs-page .case-title__tag { color: var(--cs-muted); font-weight: 700; }
-.cs-page .meta { width: min(440px, 30%); font-size: 15px; }
-.cs-page .meta dt { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 6px; }
+.cs-page .case-title__tag { color: var(--cs-muted); font-weight: 600; }
+.cs-page .meta { width: min(440px, 30%); font-size: var(--fs-small); }
+.cs-page .meta dt { font-size: var(--fs-micro); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 6px; }
 .cs-page .meta dd { margin-bottom: 18px; }
 .cs-page .chapter { padding-top: var(--cs-section); }
 .cs-page .chapter > .row + * { margin-top: clamp(20px, 3.33vw, 64px); }
@@ -86,11 +86,11 @@ html::-webkit-scrollbar { display: none; }
 /* Video Vimeo (brand film 16:9), tràn ngang như ảnh full-width */
 .cs-page .media--video { aspect-ratio: 16 / 9; background: #111; }
 .cs-page .media--video iframe { display: block; width: 100%; height: 100%; border: 0; }
-.cs-page .fig figcaption { font-size: 12px; color: var(--cs-muted); margin-top: 9px; }
+.cs-page .fig figcaption { font-size: var(--fs-label); color: var(--cs-muted); margin-top: 9px; }
 .cs-page .flow { display: grid; align-items: start; }
 .cs-page .flow > * { grid-area: 1 / 1; margin-left: calc(var(--x) / 1840 * 100%); width: calc(var(--w) / 1840 * 100%); margin-top: calc(var(--y, 0) / 1840 * 100%); }
 .cs-page .flow--clip { overflow: hidden; }
-.cs-page .strip__cap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--cs-gap); margin-top: 16px; font-size: 12px; color: var(--cs-muted); }
+.cs-page .strip__cap { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--cs-gap); margin-top: 16px; font-size: var(--fs-label); color: var(--cs-muted); }
 .cs-page .strip__cap span:first-child { grid-column: 1 / 4; }
 .cs-page .strip__text { grid-column: 4 / 10; color: var(--cs-ink); }
 .cs-page .strip__cap span:last-child { grid-column: 10 / 13; text-align: right; }
@@ -101,20 +101,20 @@ html::-webkit-scrollbar { display: none; }
 .cs-page .row .label, .cs-page .row .head { grid-column: 1 / 4; }
 .cs-page .row .body { grid-column: 4 / 9; }
 .cs-page .intro .body { grid-column: 4 / 11; }
-.cs-page .label { font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--cs-muted); letter-spacing: .02em; }
+.cs-page .label { font-size: var(--fs-micro); font-weight: 500; text-transform: uppercase; color: var(--cs-muted); letter-spacing: .02em; }
 .cs-page .intro .label, .cs-page .label--dark { color: var(--cs-ink); }
-.cs-page h2 { font-size: clamp(20px, 1.35vw, 26px); font-weight: 500; line-height: 1.25; margin-top: 8px; letter-spacing: -0.01em; }
-.cs-page .body p { font-size: clamp(15px, .94vw, 18px); line-height: 1.5; }
+.cs-page h2 { font-size: var(--fs-h3); font-weight: 500; line-height: 1.25; margin-top: 8px; letter-spacing: -0.01em; }
+.cs-page .body p { font-size: var(--fs-body); line-height: 1.5; }
 .cs-page .body p + p { margin-top: 1.5em; }
-.cs-page .body--lg p { font-size: clamp(17px, 1.2vw, 23px); font-weight: 500; line-height: 1.45; }
+.cs-page .body--lg p { font-size: var(--fs-h3); font-weight: 500; line-height: 1.45; }
 .cs-page .media--center { width: calc(50% - var(--cs-gap) / 2); margin-left: auto; margin-right: auto; }
 .cs-page .others { padding-top: var(--cs-section); }
 .cs-page .others__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cs-gap); margin-top: 24px; }
 .cs-page .card .media { aspect-ratio: 910 / 520; border-radius: 6px; }
 .cs-page .card img { height: 100%; object-fit: cover; transition: transform 1.2s var(--cs-ease); }
 .cs-page .card:hover img { transform: scale(1.04); }
-.cs-page .card__meta { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: clamp(18px, 1.25vw, 24px); font-weight: 500; }
-.cs-page .card__meta em { font-style: normal; font-size: 12px; text-transform: uppercase; background: #e4e4e1; padding: 6px 10px; }
+.cs-page .card__meta { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: var(--fs-h3); font-weight: 500; }
+.cs-page .card__meta em { font-style: normal; font-size: var(--fs-label); text-transform: uppercase; background: #e4e4e1; padding: 6px 10px; }
 html.js .cs-page [data-reveal="text"] .ln { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 html.js .cs-page [data-reveal="text"] .ln > span {
   display: block; transform: translateY(105%);
@@ -151,3 +151,6 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 /* Credits ở cuối dự án: cùng bố cục hàng như các chương (nhãn trái, tên
    ở cột nội dung), mỗi tên một dòng, sát nhau thay vì cách đoạn. */
 .cs-page .credits-list p + p { margin-top: 0.35em; }
+
+/* Link "View all projects" (Vore): cùng bậc label như các link khác. */
+.cs-page .others__all { font-size: var(--fs-label); font-weight: 500; color: inherit; text-underline-offset: 3px; }
