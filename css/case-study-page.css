@@ -144,26 +144,4 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .hero img { height: auto; }
 }
 
-/* Scrim trắng dưới nav: logo đen đọc được trên mọi hero sáng/tối.
-   Gradient từ nền offwhite gần như đặc xuống trong suốt, cố định
-   ở đầu trang, nằm dưới nav nhưng trên hero. Nền trang vốn là
-   offwhite nên khi cuộn qua hero scrim gần như tàng hình. */
-.cs-page .cs-nav-scrim {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 110px;
-  z-index: 999;
-  pointer-events: none;
-  /* Ghi đè opacity: 0 của .cs-nav-scrim trong case-study.css
-     (scrim đen của TH28 mặc định ẩn, chỉ hiện khi có .is-on).
-     Scrim trắng này luôn hiện để logo đen đọc được. */
-  opacity: 1;
-  /* Nền đặc hoàn toàn, không gradient mờ: vùng mờ ở mép dưới vẫn
-     để chữ và ảnh xuyên qua thành bóng mờ khi cuộn. Nền đặc thì
-     nội dung trượt xuống dưới và biến mất gọn như dưới một thanh
-     header, không còn bóng mờ. Màu trùng nền trang nên khi cuộn
-     qua hero nó gần như tàng hình. */
-  background: #f2f2f0;
-}
+/* (Đã bỏ scrim trắng dưới nav: nav chỉ còn logo + cục cam như cũ.) */

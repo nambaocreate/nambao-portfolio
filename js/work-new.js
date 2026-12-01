@@ -422,16 +422,38 @@
      Mọi card đi thẳng từ trạng thái cũ sang trạng thái mới. Card rơi
      xuống / bay lên so le theo thứ tự (STAGGER) nên nhảy nhiều bước
      (bấm mục lục) thấy từng tờ rơi lần lượt như lật tập hồ sơ. */
+  // Chỉ khóa nhận lệnh mới trong STEP_LOCK ms đầu (không phải cả lúc
+  // animation chạy), các tờ vẫn bay/rơi tiếp; lệnh tới sớm hơn được xếp
+  // hàng (pendingStep là SỐ bước có dấu, tối đa 3) chứ không bị bỏ.
+  var STEP_LOCK = 300;
   function lockFor(ms) {
     layer.classList.add("is-moving");
-    busyUntil = now() + ms;
+    var lock = Math.min(ms, STEP_LOCK);
+    busyUntil = now() + lock;
     clearTimeout(moveTimer);
-    moveTimer = setTimeout(afterMove, ms + 20);
+    moveTimer = setTimeout(afterMove, lock + 10);
+    clearTimeout(lockFor.endTimer);
+    lockFor.endTimer = setTimeout(function () { layer.classList.remove("is-moving"); }, ms + 20);
   }
 
   function afterMove() {
-    layer.classList.remove("is-moving");
-    if (pendingStep) { var d = pendingStep; pendingStep = 0; step(d); }
+    if (pendingStep) {
+      var d = pendingStep > 0 ? 1 : -1;
+      pendingStep -= d;
+      step(d);
+    }
+  }
+
+  // Một lệnh đi 1 dự án. Đang khóa thì xếp hàng: cùng chiều thì cộng dồn
+  // (lăn 3 nấc nhanh = 3 dự án), đổi chiều thì bỏ hàng cũ, đi chiều mới.
+  function request(dir) {
+    if (isBusy()) {
+      if (pendingStep && (pendingStep > 0) !== (dir > 0)) pendingStep = dir;
+      else pendingStep = Math.max(-3, Math.min(3, pendingStep + dir));
+      return;
+    }
+    pendingStep = 0;
+    step(dir);
   }
 
   function goTo(index, opts) {
@@ -715,9 +737,18 @@
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  /* ---------- Lăn chuột: 1 cử chỉ = 1 dự án (màn rộng) ---------- */
-  var WHEEL_GAP = 200;
+  /* ---------- Lăn chuột: 1 nấc = 1 dự án (màn rộng) ----------
+     Mỗi "cử chỉ" đi đúng 1 dự án. Một cử chỉ mới bắt đầu khi:
+     - đổi chiều lăn (xuống -> lên đi ngay, không bị nuốt), hoặc
+     - nghỉ quá WHEEL_GAP (hết một lần vuốt touchpad / hết quán tính), hoặc
+     - là một nấc chuột (deltaMode dòng, hoặc delta lớn và cách nấc trước
+       > NOTCH_GAP): lăn 3 nấc liền tay = 3 dự án, không gộp thành 1.
+     Touchpad vuốt liên tục (sự kiện ~16ms, delta nhỏ) vẫn là 1 cử chỉ,
+     kể cả phần quán tính, nên không trượt quá nhiều dự án. */
+  var WHEEL_GAP = 160;
+  var NOTCH_GAP = 35;
   var lastWheel = 0;
+  var lastSign = 0;
   var gestureUsed = false;
   var wheelAccum = 0;
   window.addEventListener("wheel", function (event) {
@@ -728,16 +759,22 @@
     var dy = event.deltaY;
     if (event.deltaMode === 1) dy *= 16;
     else if (event.deltaMode === 2) dy *= window.innerHeight;
+    if (!dy) return;
     var t = now();
-    if (t - lastWheel > WHEEL_GAP) { gestureUsed = false; wheelAccum = 0; }
+    var gap = t - lastWheel;
+    var sign = dy > 0 ? 1 : -1;
+    var notch = event.deltaMode === 1 || Math.abs(dy) >= 50;
+    if (gap > WHEEL_GAP || sign !== lastSign || (notch && gap > NOTCH_GAP)) {
+      gestureUsed = false;
+      wheelAccum = 0;
+    }
     lastWheel = t;
+    lastSign = sign;
     if (gestureUsed) return;
     wheelAccum += dy;
-    if (Math.abs(wheelAccum) < 10) return;
+    if (Math.abs(wheelAccum) < 8) return;
     gestureUsed = true;
-    var dir = wheelAccum > 0 ? 1 : -1;
-    if (isBusy()) { pendingStep = dir; return; }
-    step(dir);
+    request(sign);
   }, { passive: false });
 
   /* ---------- Cảm ứng màn rộng (iPad ngang): vuốt dọc ngoài ảnh = 1 dự án ---------- */
@@ -756,8 +793,7 @@
     if (touchDone || Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
     touchDone = true;
     var dir = dy > 0 ? 1 : -1;
-    if (isBusy()) { pendingStep = dir; return; }
-    step(dir);
+    request(dir);
   }, { passive: false });
   viewer.addEventListener("touchend", function () { touchY = null; }, { passive: true });
 
@@ -769,8 +805,7 @@
     if (event.key === "ArrowUp" || event.key === "PageUp") dir = -1;
     if (!dir) return;
     event.preventDefault();
-    if (isBusy()) { pendingStep = dir; return; }
-    step(dir);
+    request(dir);
   });
 
   /* ---------- Resize: đặt lại vị trí, không animation ---------- */
