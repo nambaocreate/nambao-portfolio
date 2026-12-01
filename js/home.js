@@ -22,21 +22,56 @@
       "assets/home/about/03.jpg",
       "assets/home/about/04.jpg"
     ];
-    images.forEach(function (src) { var i = new Image(); i.src = src; });
+    // Tải + giải mã trước. Chỉ lật khi ảnh đích đã sẵn sàng, nếu không
+    // mặt sau lộ nền đen trong lúc ảnh còn đang tải (lỗi "blackout").
+    var ready = images.map(function (src) {
+      var i = new Image();
+      i.decoding = "async";
+      i.src = src;
+      var p = i.decode ? i.decode() : new Promise(function (res) { i.onload = res; });
+      return p.catch(function () {});
+    });
 
     var angle = 0;
     var showing = 0;     // mặt đang hướng ra (0 = a, 1 = b)
     var current = -1;    // ảnh đang hiện (-1 = mặt logo)
+    var wanted = -1;     // ảnh muốn hiện gần nhất (rê nhanh qua nhiều từ)
 
-    function flipTo(idx) {
-      if (idx === current || !images[idx]) return;
+    function doFlip(idx) {
+      if (idx === current) return;
       var hidden = faces[1 - showing];
       hidden.innerHTML = "";
       hidden.style.backgroundImage = "url(" + images[idx] + ")";
-      angle += 180;
-      inner.style.transform = "rotateY(" + angle + "deg)";
+      // để trình duyệt vẽ ảnh lên mặt úp trước rồi mới bắt đầu xoay
+      requestAnimationFrame(function () {
+        angle += 180;
+        inner.style.transform = "rotateY(" + angle + "deg)";
+      });
       showing = 1 - showing;
       current = idx;
+    }
+
+    // Đang xoay thì không đổi ảnh mặt úp giữa chừng (sẽ thấy ảnh nhảy);
+    // xoay xong mới lật tiếp tới ảnh muốn hiện gần nhất.
+    // Dùng hẹn giờ theo thời lượng xoay (0.8s trong css/home.css) thay vì
+    // transitionend, để không bao giờ bị kẹt nếu sự kiện không bắn.
+    var spinning = false;
+    var SPIN_MS = 820;
+
+    function flipTo(idx) {
+      if (!images[idx]) return;
+      wanted = idx;
+      if (idx === current || spinning) return;
+      ready[idx].then(function () {
+        if (wanted !== idx || spinning || idx === current) return;
+        doFlip(idx);
+        if (reduce) return;
+        spinning = true;
+        setTimeout(function () {
+          spinning = false;
+          if (wanted >= 0 && wanted !== current) flipTo(wanted);
+        }, SPIN_MS);
+      });
     }
 
     document.querySelectorAll(".intro-u[data-img]").forEach(function (el) {
