@@ -78,7 +78,20 @@ html::-webkit-scrollbar { display: none; }
 .cs-page .media img { border-radius: 0; }
 /* Slider strip: kéo/chuyển ảnh ngang, không còn stroke viền do
    bo tròn + nền #e4e4e1 lộ ra ở mép ảnh. */
+.cs-page .strip { position: relative; }
 .cs-page .strip .flow { transition: transform 0.9s var(--cs-ease); will-change: transform; }
+/* Con trỏ mũi tên sang phải ở nửa phải khung strip: bấm để sang ảnh tiếp. */
+.cs-page .strip__cursor {
+  position: absolute; z-index: 5;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--cs-ink); color: #f2f2f0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; line-height: 1;
+  pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.cs-page .strip__cursor.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cs-page .strip__prev, .cs-page .strip__next { cursor: pointer; }
 .cs-page .strip__prev:hover, .cs-page .strip__next:hover { color: var(--cs-ink); }
 .cs-page .strip__prev.is-off, .cs-page .strip__next.is-off { opacity: 0.35; cursor: default; }
@@ -137,7 +150,8 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .row .body { margin-top: 20px; }
 .cs-page .flow { gap: 24px; }
 .cs-page .flow > * { grid-area: auto; margin: 0; width: 100%; }
-.cs-page .flow--clip { grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; }
+.cs-page .flow--clip { overflow-x: auto; }
+.cs-page .strip .flow { grid-auto-flow: column; grid-auto-columns: 80%; }
 .cs-page .strip__cap { display: flex; justify-content: space-between; gap: 12px; }
 .cs-page .strip__text { display: none; }
 .cs-page .others__grid { grid-template-columns: 1fr; }

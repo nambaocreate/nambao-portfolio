@@ -109,10 +109,12 @@
         nextBtn = navEl.querySelector(".strip__next");
       }
 
+      // Quãng trượt tối đa: bề rộng nội dung tràn của track trừ đi khung
+      // nhìn thấy. Dùng scrollWidth nên đúng cả khi ảnh xếp theo lưới
+      // 1840 (desktop) lẫn cột ngang 80% (mobile), và ảnh cuối dừng
+      // đúng mép phải khung, không bị crop.
       function maxScroll() {
-        var last = items[items.length - 1];
-        var end = last.offsetLeft + last.offsetWidth;
-        return Math.max(0, end - clip.clientWidth);
+        return Math.max(0, track.scrollWidth - clip.clientWidth);
       }
       // 3 ảnh, khung chỉ hiện ~2.4 ảnh nên chia đều quãng trượt thành
       // 3 vị trí (0, giữa, cuối), khớp counter 1/3, 2/3, 3/3.
@@ -125,6 +127,7 @@
         if (countEl) countEl.textContent = (index + 1) + " / " + total;
         if (prevBtn) prevBtn.classList.toggle("is-off", index <= 0);
         if (nextBtn) nextBtn.classList.toggle("is-off", index >= total - 1);
+        updateArrow();
       }
       function goTo(i) {
         index = Math.max(0, Math.min(total - 1, i));
@@ -132,6 +135,56 @@
       }
       if (prevBtn) prevBtn.addEventListener("click", function () { goTo(index - 1); });
       if (nextBtn) nextBtn.addEventListener("click", function () { goTo(index + 1); });
+
+      // Mũi tên sang phải ở nửa phải khung: di chuột vào thì hiện con trỏ
+      // mũi tên, bấm thì trượt sang ảnh tiếp theo. Chỉ có trên chuột
+      // (fine pointer); cảm ứng vẫn kéo hoặc bấm Previous/Next như cũ.
+      var arrow = null;
+      var arrowX = 0, arrowY = 0, arrowOn = false;
+      if (finePointer) {
+        arrow = document.createElement("div");
+        arrow.className = "strip__cursor";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "\u2192";
+        strip.appendChild(arrow);
+      }
+      function isInNextZone(e) {
+        var r = clip.getBoundingClientRect();
+        return e.clientX > r.left + r.width * 0.65 &&
+          e.clientY >= r.top && e.clientY <= r.bottom;
+      }
+      function updateArrow() {
+        if (!arrow) return;
+        var show = arrowOn && index < total - 1 && !dragging;
+        arrow.classList.toggle("is-on", show);
+        clip.style.cursor = show ? "none" : (dragging ? "grabbing" : "grab");
+        if (show) {
+          arrow.style.left = arrowX + "px";
+          arrow.style.top = arrowY + "px";
+        }
+      }
+      if (arrow) {
+        clip.addEventListener("mousemove", function (e) {
+          var sr = strip.getBoundingClientRect();
+          arrowX = e.clientX - sr.left;
+          arrowY = e.clientY - sr.top;
+          arrowOn = isInNextZone(e);
+          updateArrow();
+        });
+        clip.addEventListener("mouseleave", function () {
+          arrowOn = false;
+          updateArrow();
+        });
+        // Bấm vào nửa phải khung thì sang ảnh tiếp, không mở lightbox.
+        // Nghe ở capture để chặn trước handler mở lightbox trên ảnh.
+        clip.addEventListener("click", function (e) {
+          if (dragMoved || index >= total - 1) return;
+          if (!isInNextZone(e)) return;
+          e.stopPropagation();
+          e.preventDefault();
+          goTo(index + 1);
+        }, true);
+      }
 
       // Kéo ngang (chuột + cảm ứng). Trong lúc kéo thì dừng Lenis để
       // trang không cuộn theo, và không mở lightbox khi thả chuột.
@@ -143,7 +196,7 @@
         dragging = true; dragMoved = false;
         startX = x; startTx = curTx;
         track.style.transition = "none";
-        clip.style.cursor = "grabbing";
+        updateArrow();
         if (window.__eggLenis) window.__eggLenis.stop();
       }
       function dragMove(x) {
@@ -160,8 +213,8 @@
       function dragEnd() {
         if (!dragging) return;
         dragging = false;
-        clip.style.cursor = "grab";
         if (window.__eggLenis) window.__eggLenis.start();
+        updateArrow();
         if (dragMoved) {
           var s = step();
           goTo(s > 0 ? Math.round(-curTx / s) : 0);

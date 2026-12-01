@@ -85,7 +85,20 @@ html::-webkit-scrollbar { display: none; }
 .egg .media img { border-radius: 0; }
 /* Slider strip: kéo/chuyển ảnh ngang, không còn stroke viền do
    bo tròn + nền #e4e4e1 lộ ra ở mép ảnh. */
+.egg .strip { position: relative; }
 .egg .strip .flow { transition: transform 0.9s var(--egg-ease); will-change: transform; }
+/* Con trỏ mũi tên sang phải ở nửa phải khung strip: bấm để sang ảnh tiếp. */
+.egg .strip__cursor {
+  position: absolute; z-index: 5;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--egg-ink); color: #f2f2f0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; line-height: 1;
+  pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.egg .strip__cursor.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .egg .strip__prev, .egg .strip__next { cursor: pointer; }
 .egg .strip__prev:hover, .egg .strip__next:hover { color: var(--egg-ink); }
 .egg .strip__prev.is-off, .egg .strip__next.is-off { opacity: 0.35; cursor: default; }
@@ -144,7 +157,8 @@ html.js .egg [data-reveal], html.js .egg [data-reveal] * { transition: none !imp
 .egg .row .body { margin-top: 20px; }
 .egg .flow { gap: 24px; }
 .egg .flow > * { grid-area: auto; margin: 0; width: 100%; }
-.egg .flow--clip { grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; }
+.egg .flow--clip { overflow-x: auto; }
+.egg .strip .flow { grid-auto-flow: column; grid-auto-columns: 80%; }
 .egg .strip__cap { display: flex; justify-content: space-between; gap: 12px; }
 .egg .strip__text { display: none; }
 .egg .others__grid { grid-template-columns: 1fr; }
