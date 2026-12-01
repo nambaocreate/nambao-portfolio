@@ -980,34 +980,47 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   line-height: 1.2;
 }
 
+/* 3 cột, mỗi cột có tiêu đề cùng kiểu để đọc là hiểu ngay:
+   Explore (các trang như nav) | Follow (mạng xã hội) | Get in touch (email).
+   Mọi link cùng cỡ chữ, hover thì gạch chân. */
 .footer-cols {
   display: grid;
-  grid-template-columns: 271px 273px;
+  grid-template-columns: 160px 160px 273px;
   gap: 25px;
 }
 
-.footer-socials li {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 6px 0;
-}
-
-.footer-touch-title {
+/* .footer ... để thắng rule h2 của trang project (.cs-page h2 cỡ 20px,
+   margin-top 8px) — tiêu đề footer giống hệt nhau ở mọi trang. */
+.footer .footer-col-title,
+.footer .footer-touch-title {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.21;
-  margin-bottom: 12px;
+  letter-spacing: normal;
+  margin: 0 0 12px;
 }
 
+.footer-links li {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.footer-links li + li { margin-top: 12px; }
+
+.footer-links a,
 .footer-email {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
+  color: inherit;
   text-decoration: none;
+  text-underline-offset: 3px;
 }
 
-.footer-email:hover { text-decoration: underline; }
+.footer-links a:hover,
+.footer-links a:focus-visible,
+.footer-email:hover,
+.footer-email:focus-visible { text-decoration: underline; }
 
 /* Logo footer: chữ "nambao" font Sarina, tràn viền giống logo
    trong card contact xanh lá (card dùng Sarina 190.618px trên
