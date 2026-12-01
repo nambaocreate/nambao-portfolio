@@ -291,3 +291,23 @@
   .exp-card, .exp-img, .exp-panel, .exp-desc,
   .aw-card { transition: none !important; }
 }
+
+/* ---------------- Hero -> case study (js/expand-to-case.js) ----------------
+   Cùng lớp phủ với trang Work (css/work-new.css). */
+.wn-expand {
+  position: fixed;
+  z-index: 2000;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--hero-bg);
+  will-change: left, top, width, height, border-radius;
+}
+.wn-expand img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wn-expand .wn-expand-hi { opacity: 0; }

@@ -381,7 +381,12 @@ export function initHeroWheel(root, options = {}) {
     // Bỏ qua click ngay sau một lần kéo thật (tránh mở link do vô tình kéo qua card)
     if (state.dragDist > 5 && performance.now() - state.dragEndT < 100) return;
     const item = e.target.closest && e.target.closest('.hw-item');
-    if (item && item === state.hovered && item.dataset.href) window.location.href = item.dataset.href;
+    if (item && item === state.hovered && item.dataset.href) {
+      // Trang chủ truyền onOpen để chạy hiệu ứng phóng ảnh ra hero của project
+      // (js/expand-to-case.js); không có thì chuyển trang thẳng như trước.
+      if (typeof o.onOpen === 'function') o.onOpen(item, item.querySelector('img'), e);
+      else window.location.href = item.dataset.href;
+    }
   }
 
   function onWheel(e) {
