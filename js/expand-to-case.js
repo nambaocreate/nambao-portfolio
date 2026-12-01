@@ -12,7 +12,9 @@ export function expandToCase(opts) {
   expandToCase.busy = true;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const vw = document.documentElement.clientWidth || window.innerWidth;
+  // Trang hero full màn (EGG:01) ẩn thanh cuộn nên hero rộng đúng
+  // innerWidth; trang hero thường còn thanh cuộn nên hero = clientWidth.
+  const vw = opts.heroFull ? window.innerWidth : (document.documentElement.clientWidth || window.innerWidth);
   const vh = window.innerHeight;
   const hw = opts.heroW || 1920;
   const hh = opts.heroH || 1080;
