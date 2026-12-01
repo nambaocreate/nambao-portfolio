@@ -142,8 +142,10 @@
   var LAYER_RISE = [0, 27, 45.37, 57.37, 66];
   var LAYERS = 3;
 
-  var DUR = reduceMotion ? 0 : 0.9;
-  var EASE = "power3.inOut";
+  // 0.7s, ease-out: ảnh chuyển động ngay từ khung đầu (inOut cũ chậm ở đầu,
+  // cuộn xong phải chờ một nhịp mới thấy động, cuộn ngược càng ì).
+  var DUR = reduceMotion ? 0 : 0.7;
+  var EASE = "power3.out";
   var STAGGER = 0.07;
 
   /* ---------- DOM ---------- */
@@ -384,11 +386,15 @@
     if (infoTl) infoTl.kill();
     markActive();
     if (reduceMotion) { renderInfo(); return; }
-    infoTl = gsap.timeline({ delay: delay || 0 });
-    infoTl.to(els, { y: dir > 0 ? -18 : 18, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 }, 0);
-    infoTl.add(renderInfo, 0.3);
-    infoTl.fromTo(els, { y: dir > 0 ? 22 : -22, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.5, ease: "power3.out", stagger: 0.05, clearProps: "transform,opacity" }, 0.32);
+    // Đang chuyển liên tục (cuộn nhanh) thì đổi chữ nhanh hơn, khỏi nhấp nháy.
+    var quick = now() - (animateInfo.last || 0) < 600;
+    animateInfo.last = now();
+    var outD = quick ? 0.12 : 0.2, inAt = quick ? 0.14 : 0.22;
+    infoTl = gsap.timeline({ delay: quick ? 0 : (delay || 0) });
+    infoTl.to(els, { y: dir > 0 ? -14 : 14, opacity: 0, duration: outD, ease: "power2.in", stagger: 0.02 }, 0);
+    infoTl.add(renderInfo, inAt);
+    infoTl.fromTo(els, { y: dir > 0 ? 18 : -18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.4, ease: "power3.out", stagger: 0.04, clearProps: "transform,opacity" }, inAt + 0.02);
   }
 
   function renderToc() {
@@ -425,7 +431,7 @@
   // Chỉ khóa nhận lệnh mới trong STEP_LOCK ms đầu (không phải cả lúc
   // animation chạy), các tờ vẫn bay/rơi tiếp; lệnh tới sớm hơn được xếp
   // hàng (pendingStep là SỐ bước có dấu, tối đa 3) chứ không bị bỏ.
-  var STEP_LOCK = 300;
+  var STEP_LOCK = 140;
   function lockFor(ms) {
     layer.classList.add("is-moving");
     var lock = Math.min(ms, STEP_LOCK);
@@ -436,11 +442,13 @@
     lockFor.endTimer = setTimeout(function () { layer.classList.remove("is-moving"); }, ms + 20);
   }
 
+  // Các nấc dồn lại trong lúc khóa: nhảy MỘT lần tới đích (goTo nhiều bước
+  // đã có hiệu ứng lật từng tờ so le) thay vì chạy lại từng bước một.
   function afterMove() {
     if (pendingStep) {
-      var d = pendingStep > 0 ? 1 : -1;
-      pendingStep -= d;
-      step(d);
+      var n = pendingStep;
+      pendingStep = 0;
+      goTo(Math.max(0, Math.min(list.length - 1, current + n)));
     }
   }
 
