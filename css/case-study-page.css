@@ -57,7 +57,7 @@ html::-webkit-scrollbar { display: none; }
    case-study.css (.cs-hero .nav trắng trên hero) chỉ trên
    trang này; TH28 không đổi. */
 .cs-page .cs-hero .nav { color: #000; }
-.cs-page .cs-hero .nav .nav-logo { color: #000; transition: color 0.3s ease; }
+.cs-page .cs-hero .nav .nav-logo { color: #fff; transition: color 0.3s ease; }
 .cs-page .cs-hero .nav.cs-nav--dark .nav-logo { color: #000; }
 .cs-page .case-title {
   display: flex; justify-content: space-between; gap: 40px;
