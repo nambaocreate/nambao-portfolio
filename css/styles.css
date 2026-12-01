@@ -144,8 +144,8 @@
 
 :root {
   --hero-bg: #f2f2f0;   /* Hero: trắng xám offwhite trung tính, không ám vàng (v12, trước là tan #b1907e) */
-  --green: #2bae52;      /* About, Press card 1 */
-  --orange: #cd7338;     /* Footer, Press card 2, 4 */
+  --green: #14b244;      /* About, Press card 1 (Figma style Green/About) */
+  --orange: #e67021;     /* Footer, Press card 2, 4 (Figma style Orange/Footer) */
   --nav-orange: #e67021; /* Cục tròn nav (Figma, style Orange/Footer) */
   --nav-lime: #cfeb15;   /* Pill vàng WORK / ABOUT / PLAYGROUND (Figma) */
   --card-tan: #b19d7e;   /* Press card 3 */
@@ -301,11 +301,14 @@ ul { list-style: none; }
 /* Logo nav là vector (outline gốc font Sarina, cùng bộ path với logo
    footer), không phụ thuộc font tải về nên không còn nháy sang font
    dự phòng lúc mới mở trang. Cao 1em theo font-size của .nav-logo,
-   tỉ lệ 9382.8 / 2048 như logo footer; màu theo currentColor. */
+   khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
+   "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
+   để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
 .nav-logo-svg {
   display: block;
   height: 1em;
-  width: calc(1em * 9382.8 / 2048);
+  width: calc(1em * 9700 / 2048);
+  margin-left: calc(-1em * 120 / 2048);
 }
 
 .nav-menu-wrap {
@@ -517,7 +520,7 @@ ul { list-style: none; }
 
 /* ================= CONTACT: overlay tối + card xanh lá lật mặt =================
    Theo Figma (node 1732:432): bấm CONTACT thì nền tối lại và
-   card xanh lá #2bae52 (813x521) hiện ở giữa màn hình. Trong
+   card xanh lá #14b244 (813x521) hiện ở giữa màn hình. Trong
    card: nhãn "get in touch", email lớn đậm (bấm thì copy),
    4 logo nền tảng trong ô vuông đen 48px (bấm thì mở tab
    mới), logo "nambao" chữ Sarina lớn màu đen ở dưới cùng.
