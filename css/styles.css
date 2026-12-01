@@ -783,11 +783,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .awards {
   background: var(--cream);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 3;
-  min-height: 100svh;
-  padding: 100px var(--pad) 120px;
+  padding: 100px var(--pad) 40px;
 }
 
 /* Nhãn 16px cao 19px trong HTML (Figma là khung 38px vì có

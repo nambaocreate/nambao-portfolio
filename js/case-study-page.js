@@ -115,7 +115,16 @@
       // 1840 (desktop) lẫn cột ngang 80% (mobile), và ảnh cuối dừng
       // đúng mép phải khung, không bị crop.
       function maxScroll() {
-        return Math.max(0, track.scrollWidth - clip.clientWidth);
+        var sw = track.scrollWidth - clip.clientWidth;
+        var maxRight = 0;
+        items.forEach(function (m) {
+          var cs = getComputedStyle(m);
+          var x = parseFloat(cs.getPropertyValue("--x")) || 0;
+          var w = parseFloat(cs.getPropertyValue("--w")) || 0;
+          if (x + w > maxRight) maxRight = x + w;
+        });
+        var geo = Math.max(0, maxRight - 1840) / 1840 * clip.clientWidth;
+        return Math.max(0, sw, geo);
       }
       // 3 ảnh, khung chỉ hiện ~2.4 ảnh nên chia đều quãng trượt thành
       // 3 vị trí (0, giữa, cuối), khớp counter 1/3, 2/3, 3/3.
