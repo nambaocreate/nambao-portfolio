@@ -141,7 +141,7 @@
       // con trỏ duy nhất. Bấm thì nhảy thẳng tới ảnh cuối. Chỉ có trên
       // chuột (fine pointer); cảm ứng vẫn kéo hoặc bấm Previous/Next.
       var cursorEl = document.querySelector(".cursor");
-      var arrowOn = false;
+      var arrowNext = false, arrowPrev = false;
       var overImg = false;
       items.forEach(function (m) {
         var im = m.querySelector("img");
@@ -154,34 +154,51 @@
         return e.clientX > r.left + r.width * 0.65 &&
           e.clientY >= r.top && e.clientY <= r.bottom;
       }
+      function isInPrevZone(e) {
+        var r = clip.getBoundingClientRect();
+        return e.clientX < r.left + r.width * 0.35 &&
+          e.clientY >= r.top && e.clientY <= r.bottom;
+      }
       function updateArrow() {
         if (!cursorEl || !finePointer) return;
-        var show = arrowOn && index < total - 1 && !dragging;
-        if (show) {
+        var showNext = arrowNext && index < total - 1 && !dragging;
+        var showPrev = arrowPrev && index > 0 && !dragging;
+        cursorEl.classList.remove("cursor--next", "cursor--prev");
+        if (showNext) {
           cursorEl.classList.remove("cursor--view");
           cursorEl.classList.add("cursor--next");
-        } else {
-          cursorEl.classList.remove("cursor--next");
-          if (overImg) cursorEl.classList.add("cursor--view");
+        } else if (showPrev) {
+          cursorEl.classList.remove("cursor--view");
+          cursorEl.classList.add("cursor--prev");
+        } else if (overImg) {
+          cursorEl.classList.add("cursor--view");
         }
       }
       if (finePointer && cursorEl) {
         clip.addEventListener("mousemove", function (e) {
-          arrowOn = isInNextZone(e);
+          arrowNext = isInNextZone(e);
+          arrowPrev = isInPrevZone(e);
           updateArrow();
         });
         clip.addEventListener("mouseleave", function () {
-          arrowOn = false;
+          arrowNext = false;
+          arrowPrev = false;
           updateArrow();
         });
-        // Bấm vào nửa phải khung thì nhảy thẳng tới ảnh cuối, không mở
-        // lightbox. Nghe ở capture để chặn trước handler mở lightbox.
+        // Bấm nửa phải thì nhảy thẳng tới ảnh cuối, bấm nửa trái thì
+        // nhảy về ảnh đầu, không mở lightbox. Nghe ở capture để chặn
+        // trước handler mở lightbox trên ảnh.
         clip.addEventListener("click", function (e) {
-          if (dragMoved || index >= total - 1) return;
-          if (!isInNextZone(e)) return;
-          e.stopPropagation();
-          e.preventDefault();
-          goTo(total - 1);
+          if (dragMoved) return;
+          if (isInNextZone(e) && index < total - 1) {
+            e.stopPropagation();
+            e.preventDefault();
+            goTo(total - 1);
+          } else if (isInPrevZone(e) && index > 0) {
+            e.stopPropagation();
+            e.preventDefault();
+            goTo(0);
+          }
         }, true);
       }
 
