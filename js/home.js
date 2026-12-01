@@ -86,15 +86,23 @@
   if (awList) {
     // Mỗi hàng là một grid riêng, nên đo dòng dài nhất của cột kết quả và
     // cột đơn vị rồi dùng chung, để các cột thẳng hàng từ trên xuống.
+    // Đo bề rộng THẬT của chữ (Range), không dùng scrollWidth: ô trong grid
+    // có bề rộng = cột (đã rộng sẵn) nên scrollWidth trả về cột chứ không
+    // phải chữ, làm cột phình to và dư khoảng trống ở lề phải.
+    var range = document.createRange();
     var widest = function (sel) {
       var w = 0;
-      awList.querySelectorAll(sel).forEach(function (o) { w = Math.max(w, o.scrollWidth); });
+      awList.querySelectorAll(sel).forEach(function (o) {
+        range.selectNodeContents(o);
+        w = Math.max(w, range.getBoundingClientRect().width);
+      });
       return Math.ceil(w + 1);
     };
     var measureOrg = function () {
-      var org = widest(".aw-org"), res = widest(".aw-result");
+      var org = widest(".aw-org"), res = widest(".aw-result"), cat = widest(".aw-cat");
       if (org > 1) awList.style.setProperty("--org-w", org + "px");
       if (res > 1) awList.style.setProperty("--res-w", res + "px");
+      if (cat > 1) awList.style.setProperty("--cat-w", cat + "px");
     };
     measureOrg();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureOrg);

@@ -221,11 +221,11 @@
   background: var(--home-white);
   border-radius: 5px;
   display: grid;
-  /* tên giải | kết quả | đơn vị. Cột đơn vị rộng đúng bằng dòng dài nhất
+  /* tên giải | kết quả | loại | đơn vị. Cột đơn vị rộng đúng bằng dòng dài nhất
      (--org-w, js/home.js đo). padding-right = lề âm + quãng trượt: lúc
      thường cột đơn vị lùi vào 1 quãng trượt, hover thì dòng dài nhất chạm
      đúng lề phải của website. */
-  grid-template-columns: minmax(0, 1fr) var(--res-w, auto) var(--org-w, 22em);
+  grid-template-columns: minmax(0, 1fr) var(--res-w, auto) var(--cat-w, auto) var(--org-w, 22em);
   column-gap: clamp(24px, 2.5vw, 48px);
   padding-right: calc(var(--pad-l) + var(--shift));
   align-items: center;
@@ -236,6 +236,7 @@
 
 .aw-name,
 .aw-result,
+.aw-cat,
 .aw-org {
   font-size: 14.4px; /* 60% của 24px (Figma) */
   font-weight: 500;
@@ -287,7 +288,8 @@
   .aw-under { display: none; }
   .aw-card { position: static; display: block; padding: 0; transform: none !important; background: none; }
   .aw-year-sr { position: static; width: auto; height: auto; clip: auto; display: block; font-size: 13px; font-style: italic; margin-bottom: 4px; }
-  .aw-name, .aw-result, .aw-org { display: block; white-space: normal; font-size: 14.4px; }
+  .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: 14.4px; }
+  .aw-cat { opacity: 0.6; }
   .aw-result { opacity: 0.6; margin-top: 2px; }
   .aw-org { opacity: 0.6; margin-top: 4px; }
 }
