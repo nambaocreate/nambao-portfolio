@@ -94,6 +94,8 @@
   flex: 1 1 0;
   min-width: 0;
   border-radius: 10px;
+  overflow: hidden; /* ảnh nằm sau panel không được lòi ra ngoài mép thẻ khi thẻ co hẹp */
+  isolation: isolate;
   outline: none;
   transition: flex-grow var(--exp-dur) var(--exp-ease);
 }
@@ -172,7 +174,7 @@
 /* ---------------- AWARDS ----------------
    Mỗi hàng là một "card dài" cùng màu nền, nằm trên một lớp be có năm.
    Hover thì card trượt sang phải, lộ lớp be + năm bên dưới (Figma
-   State 2: card dịch ~172px ở 1920, bo 8px, lớp be #d5ccbd bóng trong).
+   State 2: card dịch ~172px ở 1920, bo 8px, lớp be #d5ccbd, không bóng).
    Lúc thường card lệch trái 38px cho chữ thẳng mép, mép card trùng
    màu nền nên không thấy. */
 .awards { background: var(--home-white); overflow-x: clip; /* card trượt phải không tạo thanh cuộn ngang */ }
@@ -195,14 +197,13 @@
   width: 190px;
   background: #d5ccbd;
   border-radius: 8px;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   padding-left: 41px;
 }
 
 .aw-year {
-  font-size: 24px;
+  font-size: 14.4px; /* 60% của 24px (Figma) */
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.05em;
@@ -226,7 +227,7 @@
 
 .aw-name,
 .aw-org {
-  font-size: 24px;
+  font-size: 14.4px; /* 60% của 24px (Figma) */
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -249,7 +250,6 @@
 }
 
 @media (max-width: 1280px) {
-  .aw-name, .aw-org, .aw-year { font-size: 20px; }
   .aw-row { height: 64px; --shift: 150px; }
 }
 
@@ -276,7 +276,7 @@
   .aw-under { display: none; }
   .aw-card { position: static; display: block; padding: 0; transform: none !important; background: none; }
   .aw-year-sr { position: static; width: auto; height: auto; clip: auto; display: block; font-size: 13px; font-style: italic; margin-bottom: 4px; }
-  .aw-name, .aw-org { display: block; white-space: normal; font-size: 17px; }
+  .aw-name, .aw-org { display: block; white-space: normal; font-size: 14.4px; }
   .aw-org { opacity: 0.6; margin-top: 4px; }
 }
 
