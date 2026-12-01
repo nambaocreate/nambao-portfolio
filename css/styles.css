@@ -785,7 +785,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   background: var(--cream);
   position: relative;
   z-index: 3;
-  padding: 100px var(--pad) 40px;
+  padding: 100px var(--pad) 20px;
 }
 
 /* Nhãn 16px cao 19px trong HTML (Figma là khung 38px vì có
@@ -864,8 +864,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding-top: 80px; /* chừa chỗ cho nav cố định ở trên */
+  justify-content: flex-start;
+  padding-top: 170px; /* heading sát Awards hơn (gap giảm 50%) */
 }
 
 .press-inner { padding: 0 var(--pad); }
