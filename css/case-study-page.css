@@ -147,3 +147,7 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 }
 
 /* (Đã bỏ scrim trắng dưới nav: nav chỉ còn logo + cục cam như cũ.) */
+
+/* Credits ở cuối dự án: cùng bố cục hàng như các chương (nhãn trái, tên
+   ở cột nội dung), mỗi tên một dòng, sát nhau thay vì cách đoạn. */
+.cs-page .credits-list p + p { margin-top: 0.35em; }
