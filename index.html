@@ -395,6 +395,8 @@
           heroFull: item.dataset.heroFull === "1",
           radius: getComputedStyle(face || img).borderRadius,
           sourceEl: item.querySelector(".hw-card"),
+          duration: 0.6,
+          ease: "power4.out",
           onRestore: unfocus
         });
       }

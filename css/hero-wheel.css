@@ -201,3 +201,14 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-wheel .hw-face { transition: none; }
 }
+
+/* Bấm một thẻ để mở project: các thẻ khác và caption 2 bên mờ đi ngay,
+   chỉ còn thẻ được bấm (js/heroWheel.js focusItem -> .hw-opening). */
+/* Làm mờ từng mặt ảnh (lá cuối), không làm mờ cả .hw-item: opacity < 1
+   trên phần tử preserve-3d sẽ ép phẳng thẻ giữa lúc mờ, gây giật. */
+.hero-wheel.hw-opening .hw-item:not(.is-opening) .hw-face {
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+.hero-wheel .hw-caption { transition: opacity 0.2s ease; }
+.hero-wheel.hw-opening .hw-caption { opacity: 0; }

@@ -396,18 +396,26 @@ export function initHeroWheel(root, options = {}) {
     state.focusing = true;
     state.boost = 0;
     state.dragging = false;
+    // Bấm là các thẻ khác + caption 2 bên mờ đi ngay (css: .hw-opening).
+    root.classList.add('hw-opening');
+    item.classList.add('is-opening');
     if (state.hovered) setHover(null);
     root.style.cursor = '';
-    const dur = reduceMotion ? 0 : 0.7;
+    // Ngắn và dứt khoát: đặt phẳng trong ~0.35s rồi phóng ngay.
+    const dur = reduceMotion ? 0 : 0.35;
     const card = item.querySelector('.hw-card');
     return new Promise((resolve) => {
       const tl = gsap.timeline({ onUpdate: render, onComplete: () => { render(); resolve(faceBack); } });
-      tl.to(state, { angle: target, duration: dur, ease: 'power3.inOut' }, 0)
-        .to([state.rx, state.ry, state.rz], { v: 0, duration: dur, ease: 'power3.inOut' }, 0)
-        .to(card, { x: 0, y: 0, z: 0, scale: 1, duration: dur, ease: 'power3.inOut', overwrite: 'auto' }, 0);
+      tl.to(state, { angle: target, duration: dur, ease: 'power2.out' }, 0)
+        .to([state.rx, state.ry, state.rz], { v: 0, duration: dur, ease: 'power2.out' }, 0)
+        .to(card, { x: 0, y: 0, z: 0, scale: 1, duration: dur, ease: 'power2.out', overwrite: 'auto' }, 0);
     });
   }
-  function unfocus() { state.focusing = false; }
+  function unfocus() {
+    state.focusing = false;
+    root.classList.remove('hw-opening');
+    items.forEach((it) => it.classList.remove('is-opening'));
+  }
 
   function onClick(e) {
     // Bỏ qua click ngay sau một lần kéo thật (tránh mở link do vô tình kéo qua card)

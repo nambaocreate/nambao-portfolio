@@ -55,8 +55,10 @@ export function expandToCase(opts) {
   gsap.set(overlay, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: opts.radius || "6px" });
 
   const expanded = new Promise((resolve) => {
+    // Mặc định như trang Work (0.75s expo.inOut). Trang chủ truyền
+    // duration/ease riêng để ảnh bung ra ngay, không đứng ở cỡ nhỏ.
     gsap.to(overlay, { left: 0, top: 0, width: vw, height: targetH, borderRadius: 0,
-      duration: reduce ? 0 : 0.75, ease: "expo.inOut", onComplete: resolve });
+      duration: reduce ? 0 : (opts.duration || 0.75), ease: opts.ease || "expo.inOut", onComplete: resolve });
   });
 
   try { sessionStorage.setItem("cs-enter", "1"); } catch (e) {}
