@@ -137,38 +137,37 @@
       if (prevBtn) prevBtn.addEventListener("click", function () { goTo(index - 1); });
       if (nextBtn) nextBtn.addEventListener("click", function () { goTo(index + 1); });
 
-      // Mũi tên sang phải ở nửa phải khung: di chuột vào thì hiện con trỏ
-      // mũi tên, bấm thì trượt sang ảnh tiếp theo. Chỉ có trên chuột
-      // (fine pointer); cảm ứng vẫn kéo hoặc bấm Previous/Next như cũ.
-      var arrow = null;
-      var arrowX = 0, arrowY = 0, arrowOn = false;
-      if (finePointer) {
-        arrow = document.createElement("div");
-        arrow.className = "strip__cursor";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "\u2192";
-        strip.appendChild(arrow);
-      }
+      // Mũi tên sang phải ở nửa phải khung: dùng chung con trỏ của site
+      // (đĩa 120px), hiện mũi tên thay cho chữ "View" để chỉ còn một
+      // con trỏ duy nhất. Bấm thì nhảy thẳng tới ảnh cuối. Chỉ có trên
+      // chuột (fine pointer); cảm ứng vẫn kéo hoặc bấm Previous/Next.
+      var cursorEl = document.querySelector(".cursor");
+      var arrowOn = false;
+      var overImg = false;
+      items.forEach(function (m) {
+        var im = m.querySelector("img");
+        if (!im) return;
+        im.addEventListener("mouseenter", function () { overImg = true; updateArrow(); });
+        im.addEventListener("mouseleave", function () { overImg = false; updateArrow(); });
+      });
       function isInNextZone(e) {
         var r = clip.getBoundingClientRect();
         return e.clientX > r.left + r.width * 0.65 &&
           e.clientY >= r.top && e.clientY <= r.bottom;
       }
       function updateArrow() {
-        if (!arrow) return;
+        if (!cursorEl || !finePointer) return;
         var show = arrowOn && index < total - 1 && !dragging;
-        arrow.classList.toggle("is-on", show);
-        clip.style.cursor = show ? "none" : (dragging ? "grabbing" : "grab");
         if (show) {
-          arrow.style.left = arrowX + "px";
-          arrow.style.top = arrowY + "px";
+          cursorEl.classList.remove("cursor--view");
+          cursorEl.classList.add("cursor--next");
+        } else {
+          cursorEl.classList.remove("cursor--next");
+          if (overImg) cursorEl.classList.add("cursor--view");
         }
       }
-      if (arrow) {
+      if (finePointer && cursorEl) {
         clip.addEventListener("mousemove", function (e) {
-          var sr = strip.getBoundingClientRect();
-          arrowX = e.clientX - sr.left;
-          arrowY = e.clientY - sr.top;
           arrowOn = isInNextZone(e);
           updateArrow();
         });
@@ -176,14 +175,14 @@
           arrowOn = false;
           updateArrow();
         });
-        // Bấm vào nửa phải khung thì sang ảnh tiếp, không mở lightbox.
-        // Nghe ở capture để chặn trước handler mở lightbox trên ảnh.
+        // Bấm vào nửa phải khung thì nhảy thẳng tới ảnh cuối, không mở
+        // lightbox. Nghe ở capture để chặn trước handler mở lightbox.
         clip.addEventListener("click", function (e) {
           if (dragMoved || index >= total - 1) return;
           if (!isInNextZone(e)) return;
           e.stopPropagation();
           e.preventDefault();
-          goTo(index + 1);
+          goTo(total - 1);
         }, true);
       }
 

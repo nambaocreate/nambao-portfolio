@@ -87,18 +87,6 @@ html::-webkit-scrollbar { display: none; }
    bo tròn + nền #e4e4e1 lộ ra ở mép ảnh. */
 .egg .strip { position: relative; }
 .egg .strip .flow { transition: transform 0.9s var(--egg-ease); will-change: transform; }
-/* Con trỏ mũi tên sang phải ở nửa phải khung strip: bấm để sang ảnh tiếp. */
-.egg .strip__cursor {
-  position: absolute; z-index: 5;
-  width: 56px; height: 56px; border-radius: 50%;
-  background: var(--egg-ink); color: #f2f2f0;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 26px; line-height: 1;
-  pointer-events: none; opacity: 0;
-  transform: translate(-50%, -50%) scale(0.7);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-.egg .strip__cursor.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .egg .strip__prev, .egg .strip__next { cursor: pointer; }
 .egg .strip__prev:hover, .egg .strip__next:hover { color: var(--egg-ink); }
 .egg .strip__prev.is-off, .egg .strip__next.is-off { opacity: 0.35; cursor: default; }

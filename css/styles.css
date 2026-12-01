@@ -1134,10 +1134,12 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .cursor--read,
 .cursor--open,
-.cursor--view { width: 120px; height: 120px; }
+.cursor--view,
+.cursor--next { width: 120px; height: 120px; }
 .cursor--read [data-cursor-label="read"] { opacity: 1; }
 .cursor--open [data-cursor-label="open"] { opacity: 1; }
 .cursor--view [data-cursor-label="view"] { opacity: 1; }
+.cursor--next [data-cursor-label="next"] { opacity: 1; font-size: 28px; }
 
 /* Đĩa "Coming Soon": cùng cỡ 120px với đĩa Open/Read/View cho
    consistent; chữ 8px vẫn vừa trong đĩa 120px. */
