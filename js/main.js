@@ -404,6 +404,30 @@
 
   // Nghiêng card theo chuột, giống card trang Work
   // (perspective 900, tối đa 10 độ, về lại mượt khi rời chuột).
+  /* ---------- Hero "Scroll down": cuộn xuống là mờ dần biến mất,
+     cuộn về đầu trang thì hiện lại. ---------- */
+  var heroScroll = document.querySelector(".hero-scroll");
+  if (heroScroll) {
+    var heroScrollTicking = false;
+    var heroScrollHidden = false;
+    var updateHeroScroll = function () {
+      heroScrollTicking = false;
+      var hide = window.scrollY > 10;
+      if (hide !== heroScrollHidden) {
+        heroScrollHidden = hide;
+        heroScroll.classList.toggle("is-hidden", hide);
+      }
+    };
+    var requestHeroScroll = function () {
+      if (!heroScrollTicking) {
+        heroScrollTicking = true;
+        requestAnimationFrame(updateHeroScroll);
+      }
+    };
+    window.addEventListener("scroll", requestHeroScroll, { passive: true });
+    updateHeroScroll();
+  }
+
   if (cardTilt && finePointer && !reduceMotion) {
     cardTilt.addEventListener("mousemove", function (e) {
       var r = cardTilt.getBoundingClientRect();
