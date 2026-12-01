@@ -404,18 +404,21 @@
 
   // Nghiêng card theo chuột, giống card trang Work
   // (perspective 900, tối đa 10 độ, về lại mượt khi rời chuột).
-  /* ---------- Hero "Scroll down": cuộn xuống là mờ dần biến mất,
-     cuộn về đầu trang thì hiện lại. ---------- */
+  /* ---------- Hero "Scroll down": ẩn lúc đầu, hiện sau 5s; cuộn
+     xuống thì fade mất, cuộn về đầu trang (sau 5s) thì hiện lại. ---------- */
   var heroScroll = document.querySelector(".hero-scroll");
   if (heroScroll) {
     var heroScrollTicking = false;
-    var heroScrollHidden = false;
+    var heroScrollShown = false; /* đã qua 5s */
+    var heroScrollHidden = true; /* bắt đầu ẩn */
     var updateHeroScroll = function () {
       heroScrollTicking = false;
-      var hide = window.scrollY > 10;
+      var show = heroScrollShown && window.scrollY <= 10;
+      var hide = !show;
       if (hide !== heroScrollHidden) {
         heroScrollHidden = hide;
         heroScroll.classList.toggle("is-hidden", hide);
+        heroScroll.classList.toggle("is-visible", show);
       }
     };
     var requestHeroScroll = function () {
@@ -425,6 +428,10 @@
       }
     };
     window.addEventListener("scroll", requestHeroScroll, { passive: true });
+    setTimeout(function () {
+      heroScrollShown = true;
+      requestHeroScroll();
+    }, 5000);
     updateHeroScroll();
   }
 

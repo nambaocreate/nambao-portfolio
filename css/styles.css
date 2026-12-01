@@ -255,7 +255,9 @@ ul { list-style: none; }
 }
 
 .nav a:hover .roll-letter,
-.nav-pill:hover .roll-letter {
+.nav-pill:hover .roll-letter,
+.footer-links a:hover .roll-letter,
+.footer-email:hover .roll-letter {
   transform: translateY(-100%);
 }
 
@@ -299,14 +301,16 @@ ul { list-style: none; }
   gap: 6px;
   font-size: var(--fs-micro);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: normal;
   text-transform: uppercase;
   color: var(--ink);
-  opacity: 0.55;
+  opacity: 0;
   pointer-events: none;
   z-index: 5;
-  animation: hero-scroll-pulse 2.4s ease-in-out infinite;
   transition: opacity 0.6s ease;
+}
+.hero-scroll.is-visible {
+  animation: hero-scroll-pulse 2.4s ease-in-out infinite;
 }
 .hero-scroll-arrow {
   font-size: 16px;
@@ -1075,9 +1079,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   text-underline-offset: 3px;
 }
 
-.footer-links a:hover,
 .footer-links a:focus-visible,
-.footer-email:hover,
 .footer-email:focus-visible { text-decoration: underline; }
 
 /* Logo footer: chữ "nambao" font Sarina, tràn viền giống logo
