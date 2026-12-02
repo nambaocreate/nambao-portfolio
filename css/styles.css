@@ -1208,8 +1208,10 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 .cursor--read,
 .cursor--open,
 .cursor--view { width: 120px; height: 120px; }
-/* Mũi tên slider ngang: cùng đĩa tròn 120px như Read / Open / View,
-   mũi tên nét mảnh 1.6/24, đầu bo tròn (thân dừng trước đầu nhọn nên tip gọn). */
+/* Mũi tên slider ngang: cùng đĩa tròn 120px như Read / Open / View.
+   Dùng đúng mũi tên chéo của cursor Agency Works (newtab, 26x26,
+   nét 2), chỉ xoay quanh tâm để chĩa phải (next, 45 độ) và chĩa
+   trái (prev, 225 độ). SVG nằm trong từng trang case study. */
 .cursor--next,
 .cursor--prev { width: 120px; height: 120px; }
 .cursor [data-cursor-label="next"] svg,
