@@ -401,4 +401,18 @@
       }
     }
   })();
+  // Hover card Other Projects thì con trỏ hiện đĩa đen chữ Open,
+  // cùng hệ con trỏ của trang Work và Next Project (xem js/main.js
+  // và js/case-study.js). Chỉ trên thiết bị có chuột và không
+  // giảm chuyển động. Toàn bộ card (ảnh, tên, tag) đều hiện Open.
+  (function othersCursor() {
+    if (!finePointer || reduceMotion) return;
+    var cursorEl = document.querySelector(".cursor");
+    if (!cursorEl) return;
+    document.querySelectorAll(".others .card").forEach(function (card) {
+      card.addEventListener("mouseenter", function () { cursorEl.classList.add("cursor--open"); });
+      card.addEventListener("mouseleave", function () { cursorEl.classList.remove("cursor--open"); });
+    });
+  })();
+
 })();
