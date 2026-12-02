@@ -746,7 +746,14 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .contact-socials a:hover { transform: scale(1.08); }
 
-.contact-socials img { width: 24px; height: 24px; display: block; }
+/* Icon mạng xã hội trong thẻ Contact phải giữ 24px. Trên các trang project,
+   luật .cs-page img và .egg img (width: 100%) sẽ đè luật này nếu chỉ dùng
+   .contact-socials img (cùng độ ưu tiên nhưng nạp sau), làm icon phình to
+   bằng ô đen 48px. Khi đó LinkedIn và Facebook (icon có nền đặc màu xanh)
+   che mất ô đen và chìm vào nền xanh của thẻ, còn Instagram và Behance
+   (icon nét mảnh) chỉ to lên nên nhìn vẫn đúng. Thêm .contact-overlay để
+   tăng độ ưu tiên và thắng cả hai luật đó trên mọi trang. */
+.contact-overlay .contact-socials img { width: 24px; height: 24px; display: block; }
 
 /* Logo lớn ở dưới cùng của card: đúng thiết kế Figma gốc
    (node 1732:327, trong khung Frame 5 813x521): chữ "nambao"
