@@ -172,7 +172,7 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
    Desktop đã đúng nhờ --w; trên mobile bỏ cột 80% để ảnh dọc không
    cao hơn ảnh vuông. */
 @media (max-width: 800px) {
-.cs-page .strip--mixed .flow { grid-auto-columns: auto; }
-.cs-page .strip--mixed .flow > .media { width: auto; }
+.cs-page .strip--mixed .flow { display: flex; gap: 12px; width: max-content; }
+.cs-page .strip--mixed .flow > .media { flex: none; width: auto; }
 .cs-page .strip--mixed .media img { height: 62vw; width: auto; max-width: none; }
 }
