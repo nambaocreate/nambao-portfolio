@@ -154,3 +154,25 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 
 /* Link "View all projects" (Vore): cùng bậc label như các link khác. */
 .cs-page .others__all { font-size: var(--fs-label); font-weight: 500; color: inherit; text-underline-offset: 3px; }
+
+/* Vore: reel dọc 9:16 trên Vimeo, và GIF menu đã đổi sang MP4 lặp. */
+.cs-page .media--video.media--portrait { aspect-ratio: 9 / 16; }
+.cs-page .media video { display: block; width: 100%; height: auto; }
+
+/* Credits theo vai trò (Vore): vai trò nhỏ in hoa, tên bên dưới,
+   3 cột trong cột nội dung 4–12. */
+.cs-page .credits-roles { grid-column: 4 / 13; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--cs-gap); row-gap: 40px; }
+.cs-page .credits-roles dt { font-size: var(--fs-micro); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--cs-muted); margin-bottom: 8px; }
+.cs-page .credits-roles dd { font-size: var(--fs-body); line-height: 1.5; }
+@media (max-width: 800px) {
+.cs-page .credits-roles { grid-template-columns: 1fr; row-gap: 24px; margin-top: 20px; }
+}
+
+/* Strip có ảnh khác tỉ lệ (Vore): cùng chiều cao, bề ngang theo ảnh.
+   Desktop đã đúng nhờ --w; trên mobile bỏ cột 80% để ảnh dọc không
+   cao hơn ảnh vuông. */
+@media (max-width: 800px) {
+.cs-page .strip--mixed .flow { grid-auto-columns: auto; }
+.cs-page .strip--mixed .flow > .media { width: auto; }
+.cs-page .strip--mixed .media img { height: 62vw; width: auto; max-width: none; }
+}
