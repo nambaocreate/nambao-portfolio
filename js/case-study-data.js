@@ -128,7 +128,7 @@ window.CASE_STUDIES = {
       ]
     },
     next: [
-      { title: "Vore", tag: "", href: "/work", cover: { src: "../assets/work/vore.jpg", alt: "Vore cover", width: 1600, height: 900 } }
+      { title: "Vore", tag: "", href: "/work/vore", cover: { src: "../assets/work/vore.jpg", alt: "Vore cover", width: 1920, height: 1080 } }
     ]
   }
 };

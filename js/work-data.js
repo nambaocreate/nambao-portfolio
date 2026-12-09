@@ -19,8 +19,8 @@ window.WORK_PROJECTS = [
     image: "assets/work/vore.jpg",
     alt: "Ba poster của Vore treo trên tường",
     aspect: "910/512",
-    width: 1600,
-    height: 900,
+    width: 1920,
+    height: 1080,
     wide: false
   },
   {

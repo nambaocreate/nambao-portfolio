@@ -126,11 +126,24 @@
         var geo = Math.max(0, maxRight - 1840) / 1840 * clip.clientWidth;
         return Math.max(0, sw, geo);
       }
-      // 3 ảnh, khung chỉ hiện ~2.4 ảnh nên chia đều quãng trượt thành
-      // 3 vị trí (0, giữa, cuối), khớp counter 1/3, 2/3, 3/3.
-      function step() { return maxScroll() / (total - 1); }
-      function txFor(i) { return -Math.min(i * step(), maxScroll()); }
+      // Mỗi lần bấm qua đúng một ảnh: các điểm dừng là mép trái của
+      // từng ảnh (ảnh có thể khác bề ngang), không vượt quá quãng trượt
+      // tối đa. Ảnh cuối đã nằm trong khung thì gộp thành điểm dừng cuối.
+      function stops() {
+        var max = maxScroll();
+        var base = track.getBoundingClientRect().left;
+        var out = [];
+        items.forEach(function (m) {
+          var off = Math.min(m.getBoundingClientRect().left - base, max);
+          if (!out.length || off - out[out.length - 1] > 1) out.push(off);
+        });
+        if (max - out[out.length - 1] > 1) out.push(max);
+        return out;
+      }
+      function txFor(i) { var st = stops(); return -st[Math.min(i, st.length - 1)]; }
       function render(animate) {
+        total = stops().length;
+        if (index > total - 1) index = total - 1;
         curTx = txFor(index);
         track.style.transition = animate === false ? "none" : "";
         track.style.transform = "translateX(" + curTx + "px)";
@@ -148,7 +161,7 @@
 
       // Mũi tên sang phải ở nửa phải khung: dùng chung con trỏ của site
       // (đĩa 120px), hiện mũi tên thay cho chữ "View" để chỉ còn một
-      // con trỏ duy nhất. Bấm thì nhảy thẳng tới ảnh cuối. Chỉ có trên
+      // con trỏ duy nhất. Bấm thì qua từng ảnh một. Chỉ có trên
       // chuột (fine pointer); cảm ứng vẫn kéo hoặc bấm Previous/Next.
       var cursorEl = document.querySelector(".cursor");
       var arrowNext = false, arrowPrev = false;
@@ -195,19 +208,18 @@
           arrowPrev = false;
           updateArrow();
         });
-        // Bấm nửa phải thì nhảy thẳng tới ảnh cuối, bấm nửa trái thì
-        // nhảy về ảnh đầu, không mở lightbox. Nghe ở capture để chặn
+        // Bấm nửa phải thì qua ảnh kế, bấm nửa trái thì về ảnh trước, không mở lightbox. Nghe ở capture để chặn
         // trước handler mở lightbox trên ảnh.
         clip.addEventListener("click", function (e) {
           if (dragMoved) return;
           if (isInNextZone(e) && index < total - 1) {
             e.stopPropagation();
             e.preventDefault();
-            goTo(total - 1);
+            goTo(index + 1);
           } else if (isInPrevZone(e) && index > 0) {
             e.stopPropagation();
             e.preventDefault();
-            goTo(0);
+            goTo(index - 1);
           }
         }, true);
       }
@@ -242,8 +254,9 @@
         if (window.__csLenis) window.__csLenis.start();
         updateArrow();
         if (dragMoved) {
-          var s = step();
-          goTo(s > 0 ? Math.round(-curTx / s) : 0);
+          var st = stops(), best = 0;
+          st.forEach(function (v, i) { if (Math.abs(v + curTx) < Math.abs(st[best] + curTx)) best = i; });
+          goTo(best);
           // Chặn click mở lightbox ngay sau khi kéo xong.
           var block = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
           clip.addEventListener("click", block, true);
