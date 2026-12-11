@@ -241,7 +241,7 @@
   footer.innerHTML =
     '<div class="footer-top">' +
       '<div class="footer-left"><div class="footer-touch"><h2 class="footer-touch-title">Get in touch</h2>' +
-        '<a class="footer-email" href="mailto:nambao.create@gmail.com">nambao.create@gmail.com</a></div>' +
+        '<a class="footer-email" href="mailto:hi@nambaodesign.com">hi@nambaodesign.com</a></div>' +
         '<p class="footer-copy">©2026 NAM BAO</p></div>' +
       '<div class="footer-cols">' +
         '<nav class="footer-col" aria-label="Footer menu"><h2 class="footer-col-title">Explore</h2><ul class="footer-links">' +

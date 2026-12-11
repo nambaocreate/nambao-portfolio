@@ -380,7 +380,7 @@
   if (emailBtn && copiedBadge) {
     emailBtn.addEventListener("click", function (e) {
       e.stopPropagation(); // bấm email thì copy, không lật card
-      var email = "nambao.create@gmail.com";
+      var email = "hi@nambaodesign.com";
       var done = function () {
         copiedBadge.classList.add("is-show");
         clearTimeout(copiedTimer);
