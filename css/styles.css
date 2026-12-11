@@ -370,7 +370,8 @@ ul { list-style: none; }
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
 .nav-logo { display: block; height: 1em; overflow: hidden; }
 .logo-roll { display: block; transition: transform 0.3s var(--ease-out); }
-.nav-logo:hover .logo-roll, body.footer-inview .logo-roll { transform: translateY(-1em); }
+.nav-logo:hover .logo-roll { transform: translateY(-1em); }
+body.footer-inview .logo-roll { transform: translateY(-2em); }
 body.footer-inview .nav-logo { pointer-events: none; }
 .nav-logo-svg {
   display: block;
