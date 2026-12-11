@@ -993,7 +993,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .press-title {
   margin-top: 12px;
-  font-size: var(--fs-h3);
+  font-size: var(--fs-h2);
   font-weight: 600;
   line-height: 1.22;
   color: var(--ink-soft);
@@ -1008,8 +1008,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .press-outlet {
-  font-size: var(--fs-micro);
-  font-weight: 500;
+  font-size: var(--fs-body);
+  font-weight: 600;
   line-height: 1.22;
   color: var(--ink-soft);
 }
