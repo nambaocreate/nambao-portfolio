@@ -460,8 +460,7 @@
 
 /* ---------- Footer trên trang case study ---------- */
 .cs-footer {
-  min-height: 0;
-  padding-top: 80px;
+  min-height: 100svh;
 }
 
 /* ---------- Responsive ---------- */
