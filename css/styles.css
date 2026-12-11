@@ -352,8 +352,8 @@ ul { list-style: none; }
   padding-top: 30px; /* lề trên 30px (40px thu còn 75%) */
 }
 
-.nav-logo { transition: opacity 0.35s ease, visibility 0.35s; }
-body.footer-inview .nav-logo { opacity: 0; visibility: hidden; pointer-events: none; }
+.nav-logo { transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.65,0,.35,1), visibility 0.45s; }
+body.footer-inview .nav-logo { opacity: 0; transform: translateY(28px); visibility: hidden; pointer-events: none; }
 .nav-logo {
   font-family: var(--font-script);
   font-size: 32px; /* thu nhỏ còn 75%: 42px xuống 32px */
