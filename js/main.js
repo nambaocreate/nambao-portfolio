@@ -448,4 +448,22 @@
       cardTilt.style.transform = "";
     });
   }
+
+  /* ---------- Footer logo: vet sang cam theo con tro ---------- */
+  var footerLogo = document.querySelector(".footer-logo");
+  var footerSvg = footerLogo && footerLogo.querySelector(".footer-logo-svg");
+  if (footerLogo && footerSvg && finePointer && !reduceMotion) {
+    var glow = footerSvg.cloneNode(true);
+    glow.classList.add("footer-logo-glow");
+    glow.setAttribute("aria-hidden", "true");
+    var defs = glow.querySelector("defs");
+    if (defs) defs.remove();
+    glow.querySelectorAll("[mask]").forEach(function (n) { n.removeAttribute("mask"); });
+    footerLogo.appendChild(glow);
+    footerLogo.addEventListener("pointermove", function (e) {
+      var r = footerLogo.getBoundingClientRect();
+      footerLogo.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      footerLogo.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  }
 })();
