@@ -436,7 +436,7 @@ ul { list-style: none; }
   display: block;
   font-family: inherit;
   font-size: var(--fs-label);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.21;
   text-transform: uppercase;
   text-decoration: none;
