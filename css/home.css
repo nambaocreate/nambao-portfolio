@@ -244,6 +244,16 @@
 @media (hover: hover) and (pointer: fine) {
   .aw-row:hover .aw-card {
     background: var(--orange);
+  }
+  /* Moi row mot mau, lay dung thu tu mau card o muc Press */
+  .aw-row:nth-child(1):hover .aw-card { background: var(--green); }
+  .aw-row:nth-child(2):hover .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(3):hover .aw-card { background: var(--blue); }
+  .aw-row:nth-child(4):hover .aw-card { background: var(--green); }
+  .aw-row:nth-child(5):hover .aw-card { background: var(--orange); }
+  .aw-row:nth-child(6):hover .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(7):hover .aw-card { background: var(--blue); }
+  .aw-row:hover .aw-card {
     transform: translateX(33px);
     transition-duration: 0.28s;
   }
