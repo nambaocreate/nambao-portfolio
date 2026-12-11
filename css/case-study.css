@@ -463,22 +463,13 @@
   min-height: 100svh;
 }
 
-/* Footer truot de len Other Projects: Other Projects ghim yen
-   (day section cham day man hinh), footer o layer tren truot
-   len de kin trong 100vh cuon cuoi, giong trang chu. */
+/* Footer truot de len Other Projects: JS dich Other Projects
+   xuong dung bang quang cuon trong 100vh cuoi nen no dung yen,
+   footer o layer tren truot len de kin, giong trang chu. */
 @media (min-width: 901px) {
-  .cs-page main.wrap,
-  .egg main.wrap { padding-bottom: calc(var(--cs-section, 160px) + 100svh); }
-  .cs-page .others,
-  .egg .others {
-    position: sticky;
-    top: calc(100svh - var(--others-h, 100svh));
-    background: #f2f2f0;
-  }
   .cs-footer {
     position: relative;
     z-index: 5;
-    margin-top: -100svh;
   }
 }
 

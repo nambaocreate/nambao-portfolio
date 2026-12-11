@@ -481,14 +481,24 @@
     navWrap.insertBefore(menuLabel, navBall);
   }
 
-  /* ---------- Other Projects: do chieu cao de ghim day ---------- */
+  /* ---------- Other Projects dung yen, footer de len ---------- */
   var others = document.querySelector(".others");
-  if (others) {
-    var measureOthers = function () {
-      others.style.setProperty("--others-h", others.offsetHeight + "px");
+  var csFooter = document.querySelector(".cs-footer");
+  if (others && csFooter && !reduceMotion) {
+    var pinTicking = false;
+    var pinOthers = function () {
+      pinTicking = false;
+      if (window.innerWidth <= 900) { others.style.transform = ""; return; }
+      var vh = window.innerHeight;
+      var top = csFooter.getBoundingClientRect().top;
+      var progress = Math.min(Math.max(vh - top, 0), vh);
+      others.style.transform = progress ? "translateY(" + progress + "px)" : "";
     };
-    measureOthers();
-    window.addEventListener("resize", measureOthers);
-    window.addEventListener("load", measureOthers);
+    var requestPin = function () {
+      if (!pinTicking) { pinTicking = true; requestAnimationFrame(pinOthers); }
+    };
+    window.addEventListener("scroll", requestPin, { passive: true });
+    window.addEventListener("resize", requestPin);
+    pinOthers();
   }
 })();
