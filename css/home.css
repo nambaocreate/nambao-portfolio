@@ -269,8 +269,8 @@
 
 /* Footer reveal (curtain reveal): footer ghim day man hinh o
    layer duoi, muc Press truot len de lo footer ra nhu tam man. */
-.press-wrap { z-index: 2; }
-.footer-curtain { clip-path: inset(0); }
+.press-wrap { z-index: 3; }
+.footer-curtain { position: relative; z-index: 2; clip-path: inset(0); }
 body.home .footer {
   position: sticky;
   bottom: 0;
