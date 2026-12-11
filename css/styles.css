@@ -1038,32 +1038,35 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   overflow: hidden; /* cắt chữ logo tràn viền ở biên footer */
 }
 
+/* Ban thiet ke lai (Figma Section 7, 11/12/2026): Get in touch ben trai,
+   Explore + Follow ben phai sat le phai, tieu de cot 14px, link 20px. */
 .footer-top {
   display: flex;
   justify-content: space-between;
   gap: 48px;
 }
 
+.footer-left {
+  display: flex;
+  flex-direction: column;
+}
+
 .footer-copy {
-  font-size: var(--fs-label);
-  font-weight: 500;
+  margin-top: clamp(80px, 14.6vh, 158px);
+  font-size: var(--fs-small);
+  font-weight: 400;
   line-height: 1.2;
 }
 
-/* 3 cột, mỗi cột có tiêu đề cùng kiểu để đọc là hiểu ngay:
-   Explore (các trang như nav) | Follow (mạng xã hội) | Get in touch (email).
-   Mọi link cùng cỡ chữ, hover thì gạch chân. */
 .footer-cols {
   display: grid;
-  grid-template-columns: 160px 160px 273px;
-  gap: 25px;
+  grid-template-columns: 160px 160px;
+  gap: 63px;
 }
 
-/* .footer ... để thắng rule h2 của trang project (.cs-page h2 cỡ 20px,
-   margin-top 8px) — tiêu đề footer giống hệt nhau ở mọi trang. */
 .footer .footer-col-title,
 .footer .footer-touch-title {
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.21;
   letter-spacing: normal;
@@ -1071,15 +1074,15 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 }
 
 .footer-links li {
-  font-size: var(--fs-label);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
 }
-.footer-links li + li { margin-top: 12px; }
+.footer-links li + li { margin-top: 3px; }
 
 .footer-links a,
 .footer-email {
-  font-size: var(--fs-label);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
   color: inherit;

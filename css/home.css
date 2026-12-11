@@ -170,79 +170,66 @@
 .exp-card.is-active .exp-panel { right: calc(var(--imgw) - 10px); }
 /* Awards (mobile): số năm reveal sau khi hàng bắt đầu hiện 100ms,
    để thấy rõ năm trượt lên riêng. */
-.js .aw-year-sr.reveal { transition-delay: calc(var(--d, 0ms) + 100ms); }
+
 .exp-card.is-active .exp-img { transform: none; }
 .exp-card.is-active .exp-desc { transform: none; }
 
 /* ---------------- AWARDS ----------------
-   Mỗi hàng là một "card dài" cùng màu nền, nằm trên một lớp be có năm.
-   Hover thì card trượt sang phải, lộ lớp be + năm bên dưới (Figma
-   State 2, rồi thu cả hàng về 60% theo cỡ chữ: cao 46px, card dịch
-   103px, bo 5px, lớp be #d5ccbd, không bóng).
-   Lúc thường card lệch trái 23px cho chữ thẳng mép, mép card trùng
-   màu nền nên không thấy. */
-.awards { background: var(--home-white); overflow-x: clip; /* card trượt phải không tạo thanh cuộn ngang */ }
+   Ban thiet ke lai (Figma Section 7, 11/12/2026): nam hien san ben trai,
+   ten giai 24px, thong tin phu 14px. Hover: row doi mau cam ngay lap tuc
+   (khong fade mau) va truot sang phai 33px.
+   Grid o 1920: le 40, nam x40, ten x104, loai x1197, ket qua x1374,
+   don vi x1545. Card lech trai 23px, rong 1764px nhu Figma. */
+.awards { background: var(--home-white); overflow-x: clip; }
 .awards .section-label { margin-bottom: 40px; }
 
 .aw-list { list-style: none; margin: 0; padding: 0; }
 
 .aw-row {
-  --pad-l: 23px;   /* 38 x 0.6 */
-  --shift: 103px;  /* 172 x 0.6 */
   position: relative;
-  height: 46px;    /* 77 x 0.6 */
-}
-
-.aw-under {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -2px;
-  width: 114px;
-  background: #d5ccbd;
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  padding-left: 25px;
-}
-
-.aw-year {
-  font-size: var(--fs-small); /* 60% của 24px (Figma) */
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.05em;
+  height: 46px;
 }
 
 .aw-card {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--pad-l) * -1);
-  right: calc(var(--pad-l) * -1);
-  padding-left: var(--pad-l);
+  left: -23px;
+  width: min(1764px, calc(100% - 30px));
+  padding-left: 23px;
+  padding-right: 4px;
   z-index: 1;
   background: var(--home-white);
   border-radius: 5px;
   display: grid;
-  /* tên giải | kết quả | loại | đơn vị. Cột đơn vị rộng đúng bằng dòng dài nhất
-     (--org-w, js/home.js đo). padding-right = lề âm + quãng trượt: lúc
-     thường cột đơn vị lùi vào 1 quãng trượt, hover thì dòng dài nhất chạm
-     đúng lề phải của website. */
-  grid-template-columns: minmax(0, 1fr) var(--res-w, auto) var(--cat-w, auto) var(--org-w, 22em);
-  column-gap: clamp(24px, 2.5vw, 48px);
-  padding-right: calc(var(--pad-l) + var(--shift));
+  grid-template-columns: 36px minmax(0, 1fr) 149px 143px 232px;
+  column-gap: 28px;
   align-items: center;
-  /* Rời chuột: trôi về chậm, êm (0.6s) -> lướt dọc qua nhiều hàng thấy
-     các hàng nối nhau thành làn sóng có đuôi. */
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.aw-name,
+.aw-year {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.aw-name {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .aw-result,
 .aw-cat,
 .aw-org {
-  font-size: var(--fs-small); /* 60% của 24px (Figma) */
-  font-weight: 500;
+  font-size: var(--fs-small);
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.2;
   white-space: nowrap;
@@ -250,19 +237,10 @@
   text-overflow: ellipsis;
 }
 
-.aw-year-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  /* Vào chuột: bật ra nhanh (0.28s, khởi đầu mạnh) để lướt nhanh vẫn kịp thấy. */
   .aw-row:hover .aw-card {
-    transform: translateX(var(--shift));
+    background: var(--orange);
+    transform: translateX(33px);
     transition-duration: 0.28s;
   }
 }
@@ -288,11 +266,10 @@
   .exp-title { white-space: normal; }
 
   .aw-row { height: auto; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.15); }
-  .aw-under { display: none; }
   /* Mobile: tên giải và kết quả (Winner/Nominated) cùng một hàng,
      kết quả ở góc phải trên, align với tên giải. Năm vẫn ở trên cùng. */
-  .aw-card { position: static; display: flex; flex-wrap: wrap; align-items: flex-start; padding: 0; transform: none !important; background: none; }
-  .aw-year-sr { position: static; width: auto; height: auto; clip: auto; display: block; flex: 1 1 100%; font-size: var(--fs-label); font-style: italic; margin-bottom: 4px; }
+  .aw-card { position: static; display: flex; flex-wrap: wrap; align-items: flex-start; padding: 0; width: auto; transform: none !important; background: none; }
+  .aw-year { display: block; flex: 1 1 100%; font-size: var(--fs-label); margin-bottom: 4px; }
   .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: var(--fs-small); }
   .aw-name { flex: 1 1 auto; min-width: 0; }
   .aw-result { flex: 0 0 auto; align-self: flex-start; margin-top: 0; margin-left: 16px; opacity: 0.6; }

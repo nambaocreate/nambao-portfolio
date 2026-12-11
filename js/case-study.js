@@ -234,7 +234,9 @@
   footer.id = "contact";
   footer.innerHTML =
     '<div class="footer-top">' +
-      '<p class="footer-copy">©2026 NAM BAO</p>' +
+      '<div class="footer-left"><div class="footer-touch"><h2 class="footer-touch-title">Get in touch</h2>' +
+        '<a class="footer-email" href="mailto:nambao.create@gmail.com">nambao.create@gmail.com</a></div>' +
+        '<p class="footer-copy">©2026 NAM BAO</p></div>' +
       '<div class="footer-cols">' +
         '<nav class="footer-col" aria-label="Footer menu"><h2 class="footer-col-title">Explore</h2><ul class="footer-links">' +
           '<li><a href="/work">Work</a></li><li><a href="/#about">About</a></li><li><a href="/playground">Playground</a></li></ul></nav>' +
@@ -244,8 +246,6 @@
           '<li><a href="https://www.linkedin.com/in/nam-bao/" target="_blank" rel="noopener">LinkedIn</a></li>' +
           '<li><a href="https://www.behance.net/nam-bao" target="_blank" rel="noopener">Behance</a></li>' +
           '</ul></div>' +
-        '<div class="footer-touch"><h2 class="footer-touch-title">Get in touch</h2>' +
-        '<a class="footer-email" href="mailto:nambao.create@gmail.com">nambao.create@gmail.com</a></div>' +
       '</div>' +
     '</div>' +
     '<p class="footer-logo footer-draw" aria-hidden="true">' +
