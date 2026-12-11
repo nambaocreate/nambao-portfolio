@@ -466,4 +466,15 @@
       footerLogo.style.setProperty("--my", (e.clientY - r.top) + "px");
     }); });
   }
+
+  /* ---------- Nav: chu MENU canh cuc tron khi dong ---------- */
+  var navWrap = document.querySelector(".nav-menu-wrap");
+  var navBall = navWrap && navWrap.querySelector(".nav-ball");
+  if (navWrap && navBall && !navWrap.querySelector(".nav-menu-label")) {
+    var menuLabel = document.createElement("span");
+    menuLabel.className = "nav-menu-label";
+    menuLabel.textContent = "Menu";
+    menuLabel.setAttribute("aria-hidden", "true");
+    navWrap.insertBefore(menuLabel, navBall);
+  }
 })();

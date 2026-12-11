@@ -376,6 +376,7 @@ ul { list-style: none; }
 }
 
 .nav-menu-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   margin-left: auto;
@@ -413,6 +414,26 @@ ul { list-style: none; }
 }
 
 .nav-menu li { display: flex; }
+
+/* Chu MENU canh giua cuc tron khi menu dong, mo di khi mo. */
+.nav-menu-label {
+  position: absolute;
+  right: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.21;
+  text-transform: uppercase;
+  color: #000;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.nav-menu-wrap:hover .nav-menu-label,
+.nav-menu-wrap.is-menu-open .nav-menu-label {
+  opacity: 0;
+  transform: translateY(-50%) translateX(8px);
+}
 
 /* Dải giấy: 2 mảnh dùng CHUNG một transform (chỉ dịch ngang và ép
    dẹt nhẹ quanh trục giữa theo chiều dọc), nên đi như một khối liền
