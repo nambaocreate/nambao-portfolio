@@ -1098,8 +1098,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .footer-cols {
   display: grid;
-  grid-template-columns: 160px 160px;
+  grid-template-columns: auto auto;
   gap: 63px;
+  justify-content: end; /* cot phai sat le phai, thang hang nut MENU */
 }
 
 .footer .footer-col-title,
