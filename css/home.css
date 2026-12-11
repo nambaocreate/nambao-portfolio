@@ -266,6 +266,15 @@
 /* ---------------- PRESS ---------------- */
 .press-wrap,
 .press { background: var(--home-white); }
+
+/* Footer reveal (curtain reveal): footer ghim day man hinh o
+   layer duoi, muc Press truot len de lo footer ra nhu tam man. */
+.press-wrap { z-index: 2; }
+body.home .footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
 .press-card-blue { background: var(--blue); }
 
 /* ---------------- Mobile / tablet ---------------- */
