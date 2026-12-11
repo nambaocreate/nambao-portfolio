@@ -507,6 +507,6 @@
   if (siteFooter && "IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       document.body.classList.toggle("footer-inview", entries[0].isIntersecting);
-    }, { rootMargin: "-35% 0px 0px 0px" }).observe(siteFooter);
+    }, { rootMargin: "-88% 0px 0px 0px" }).observe(siteFooter);
   }
 })();
