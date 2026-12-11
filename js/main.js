@@ -460,10 +460,10 @@
     if (defs) defs.remove();
     glow.querySelectorAll("[mask]").forEach(function (n) { n.removeAttribute("mask"); });
     footerLogo.appendChild(glow);
-    footerLogo.addEventListener("pointermove", function (e) {
+    ["pointermove", "pointerenter"].forEach(function (ev) { footerLogo.addEventListener(ev, function (e) {
       var r = footerLogo.getBoundingClientRect();
       footerLogo.style.setProperty("--mx", (e.clientX - r.left) + "px");
       footerLogo.style.setProperty("--my", (e.clientY - r.top) + "px");
-    });
+    }); });
   }
 })();
