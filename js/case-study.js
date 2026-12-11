@@ -180,9 +180,15 @@
   if (data.credits) {
     var cred = el("section", "cs-sec cs-credits cs-reveal");
     cred.appendChild(el("h2", "cs-label", data.credits.label));
+    var roles = el("dl", "credits-roles");
     data.credits.lines.forEach(function (line) {
-      cred.appendChild(el("p", "cs-credit", line));
+      var idx = line.indexOf(":");
+      var item = document.createElement("div");
+      item.appendChild(el("dt", "", idx > -1 ? line.slice(0, idx) : line));
+      item.appendChild(el("dd", "", idx > -1 ? line.slice(idx + 1).trim() : ""));
+      roles.appendChild(item);
     });
+    cred.appendChild(roles);
     root.appendChild(cred);
   }
 
@@ -230,7 +236,7 @@
   }
 
   /* ---------- Footer (dùng chung markup với trang chủ) ---------- */
-  var footer = el("footer", "footer cs-footer cs-reveal");
+  var footer = el("footer", "footer cs-footer");
   footer.id = "contact";
   footer.innerHTML =
     '<div class="footer-top">' +

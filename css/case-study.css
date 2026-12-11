@@ -347,16 +347,35 @@
 }
 
 /* ---------- Credits ---------- */
+/* Credits theo vai tro, giong Vore: label trai, luoi 3 cot
+   vai tro nho in hoa mo, ten ben duoi. */
 .cs-credits {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 20px;
 }
-
-.cs-credit {
-  font-size: var(--fs-label);
-  font-weight: 500;
-  line-height: 1.4;
+.cs-credits .cs-label { grid-column: 1 / 4; }
+.cs-credits .credits-roles {
+  grid-column: 4 / 13;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 20px;
+  row-gap: 40px;
+}
+.cs-credits .credits-roles dt {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: #808080;
+  margin-bottom: 8px;
+}
+.cs-credits .credits-roles dd { font-size: var(--fs-body); line-height: 1.5; }
+@media (max-width: 800px) {
+  .cs-credits { grid-template-columns: 1fr; }
+  .cs-credits .cs-label,
+  .cs-credits .credits-roles { grid-column: 1; }
+  .cs-credits .credits-roles { grid-template-columns: 1fr; row-gap: 24px; margin-top: 20px; }
 }
 
 /* ---------- Next Project ----------

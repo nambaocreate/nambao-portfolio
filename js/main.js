@@ -482,7 +482,7 @@
   }
 
   /* ---------- Other Projects dung yen, footer de len ---------- */
-  var others = document.querySelector(".others");
+  var others = document.querySelector(".others") || document.querySelector(".cs-next");
   var csFooter = document.querySelector(".cs-footer");
   if (others && csFooter && !reduceMotion) {
     var pinTicking = false;
