@@ -480,4 +480,15 @@
     menuLabel.setAttribute("aria-hidden", "true");
     navWrap.insertBefore(menuLabel, navBall);
   }
+
+  /* ---------- Other Projects: do chieu cao de ghim day ---------- */
+  var others = document.querySelector(".others");
+  if (others) {
+    var measureOthers = function () {
+      others.style.setProperty("--others-h", others.offsetHeight + "px");
+    };
+    measureOthers();
+    window.addEventListener("resize", measureOthers);
+    window.addEventListener("load", measureOthers);
+  }
 })();
