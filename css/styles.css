@@ -1092,6 +1092,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   margin-top: clamp(80px, 14.6vh, 158px);
   font-size: var(--fs-small);
   font-weight: 400;
+  opacity: 0.5;
   line-height: 1.2;
 }
 
@@ -1105,6 +1106,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 .footer .footer-touch-title {
   font-size: var(--fs-small);
   font-weight: 600;
+  text-transform: uppercase;
+  opacity: 0.5;
   line-height: 1.21;
   letter-spacing: normal;
   margin: 0 0 12px;
