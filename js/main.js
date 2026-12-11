@@ -473,7 +473,10 @@
   if (navWrap && navBall && !navWrap.querySelector(".nav-menu-label")) {
     var menuLabel = document.createElement("span");
     menuLabel.className = "nav-menu-label";
-    menuLabel.textContent = "Menu";
+    var menuLabelInner = document.createElement("span");
+    menuLabelInner.className = "nav-menu-label-inner";
+    menuLabelInner.textContent = "Menu";
+    menuLabel.appendChild(menuLabelInner);
     menuLabel.setAttribute("aria-hidden", "true");
     navWrap.insertBefore(menuLabel, navBall);
   }

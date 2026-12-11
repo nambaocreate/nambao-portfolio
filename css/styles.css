@@ -430,14 +430,25 @@ ul { list-style: none; }
   text-transform: uppercase;
   color: #000;
   pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
+  overflow: hidden;
+  height: calc(var(--fs-label) * 1.21);
+  transition: opacity 0.15s ease, visibility 0s 0.15s;
+}
+.nav-menu-label-inner {
+  display: block;
+  transform: translateY(0);
+  transition: transform 0.3s var(--ease-out) 0.35s;
 }
 .nav-menu-wrap:hover .nav-menu-label,
 .nav-menu-wrap.is-menu-open .nav-menu-label {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-50%) translateX(8px);
-  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
+  transition: opacity 0.15s ease, visibility 0s 0.15s;
+}
+.nav-menu-wrap:hover .nav-menu-label-inner,
+.nav-menu-wrap.is-menu-open .nav-menu-label-inner {
+  transform: translateY(110%);
+  transition: transform 0s;
 }
 
 /* Dải giấy: 2 mảnh dùng CHUNG một transform (chỉ dịch ngang và ép
