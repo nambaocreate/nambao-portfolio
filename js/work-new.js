@@ -78,7 +78,7 @@
       caseStudy: "/work/vibe",
       hero: { src: "/assets/case-study/vibe/00-hero-hd.jpg", width: 3840, height: 2038 },
       tags: ["BRAND IDENTITY", "EVENT DESIGN", "EXHIBITION DESIGN", "STAGE DESIGN"],
-      image: "assets/work/vibe-kv.jpg", alt: "Key visual VIBE Expo 2026, Growth in Motion", width: 1920, height: 1019 },
+      image: "assets/work/vibe-kv32.jpg", alt: "Key visual VIBE Expo 2026, Growth in Motion", width: 1600, height: 1067 },
     { id: "th28", title: "Tuổi Hồng 28", year: "2024", tag: "Entertainment",
       tagline: "A Music Festival That Refuses to Be Ordinary",
       caseStudy: "/work/tuoi-hong-28",

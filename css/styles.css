@@ -1454,3 +1454,11 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Lớp phủ khi ảnh phóng ra hero (trang chủ, Work, Other projects) */
+.wn-expand { position: fixed; z-index: 2000; overflow: hidden; pointer-events: none; will-change: left, top, width, height, border-radius; }
+.wn-expand img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.wn-expand .wn-expand-hi { opacity: 0; }
+
+/* VIBE: headline nằm bên trái, mọi khung cắt đều giữ mép trái */
+img[src*="vibe-kv32"], .wn-expand img[src*="vibe/00-hero"] { object-position: left center; }

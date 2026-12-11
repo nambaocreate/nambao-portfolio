@@ -71,7 +71,7 @@ window.WORK_PROJECTS = [
     id: "vibe",
     title: "VIBE Expo",
     tag: "Architecture",
-    image: "assets/work/vibe-kv.jpg",
+    image: "assets/work/vibe-kv32.jpg",
     alt: "Key visual VIBE Expo 2026, Growth in Motion",
     aspect: "910/460",
     width: 1000,
