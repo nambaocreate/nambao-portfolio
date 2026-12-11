@@ -1,1 +1,6 @@
-{"cleanUrls":true}
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/work/tad", "destination": "/work/tadatelier", "permanent": true }
+  ]
+}

@@ -7,7 +7,7 @@ const HERO = {
   "/work/egg-01": { src: dir + "egg-01/01-hero.jpg", w: 1920, h: 1860, full: true },
   "/work/rmit25": { src: dir + "rmit25/01-hero.jpg", w: 1920, h: 1080 },
   "/work/viet-co-truyen": { src: dir + "viet-co-truyen/00-hero-hd.jpg", w: 3840, h: 2050 },
-  "/work/tad": { src: dir + "tad/01-hero.jpg", w: 1400, h: 989 },
+  "/work/tadatelier": { src: dir + "tad/01-hero.jpg", w: 2560, h: 1631 },
   "/work/vibe": { src: dir + "vibe/00-hero-hd.jpg", w: 3840, h: 2038 },
   "/work/tuoi-hong-28": { src: dir + "tuoi-hong-28/01-hero.jpg", w: 1920, h: 1280 },
   "/work/vore": { src: dir + "vore/01-hero.jpg", w: 2560, h: 1440 }

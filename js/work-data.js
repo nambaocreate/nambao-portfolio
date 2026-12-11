@@ -64,7 +64,7 @@ window.WORK_PROJECTS = [
     alt: "Board tổng hợp các dự án của Tad.atelier",
     aspect: "910/720",
     width: 1400,
-    height: 989,
+    height: 892,
     wide: false
   },
   {
