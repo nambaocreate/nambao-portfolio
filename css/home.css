@@ -237,6 +237,10 @@
   text-overflow: ellipsis;
 }
 
+@media (max-width: 1400px) {
+  .aw-card { grid-template-columns: 36px minmax(0, 1fr) 120px 120px 200px; column-gap: 20px; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .aw-row:hover .aw-card {
     background: var(--orange);
