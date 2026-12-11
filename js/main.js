@@ -218,7 +218,7 @@
     // 1 khi wrapper cuộn hết (section trong chuẩn bị nhả ghim
     // để Footer trượt lên đè nó). Lúc section trong đang trượt
     // lên đè Awards thì tiến độ vẫn là 0 nên card chưa chồng.
-    var total = pressWrap.offsetHeight - window.innerHeight;
+    var total = pressWrap.offsetHeight - window.innerHeight * 2;
     if (total <= 0) return;
     var rect = pressWrap.getBoundingClientRect();
     var progress = Math.min(Math.max(-rect.top / total, 0), 1);

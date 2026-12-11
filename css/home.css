@@ -267,14 +267,12 @@
 .press-wrap,
 .press { background: var(--home-white); }
 
-/* Footer reveal (curtain reveal): footer ghim day man hinh o
-   layer duoi, muc Press truot len de lo footer ra nhu tam man. */
-.press-wrap { z-index: 3; }
-.footer-curtain { position: relative; z-index: 2; clip-path: inset(0); }
-body.home .footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 0;
+/* Footer truot de len Press: Press ghim yen, footer o layer
+   tren truot len de kin Press trong 100vh cuon cuoi. */
+@media (min-width: 901px) {
+  .press-wrap { height: 400vh; }
+  .footer-curtain { position: relative; z-index: 5; margin-top: -100svh; }
+  body.home .footer { position: relative; z-index: 5; }
 }
 .press-card-blue { background: var(--blue); }
 
