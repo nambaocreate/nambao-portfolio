@@ -501,4 +501,12 @@
     window.addEventListener("resize", requestPin);
     pinOthers();
   }
+
+  /* ---------- Logo nav bien mat khi vao footer ---------- */
+  var siteFooter = document.querySelector(".footer");
+  if (siteFooter && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      document.body.classList.toggle("footer-inview", entries[0].isIntersecting);
+    }, { rootMargin: "-35% 0px 0px 0px" }).observe(siteFooter);
+  }
 })();
