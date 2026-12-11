@@ -1065,7 +1065,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
    thì hàng contact phía trên vẫn không bị đẩy mất. */
 
 .footer {
-  background: var(--orange);
+  background: #d15e15;
   min-height: 100svh;
   position: relative;
   z-index: 5;
