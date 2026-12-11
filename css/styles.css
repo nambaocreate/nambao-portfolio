@@ -1199,6 +1199,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   mask-image: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
 }
 .footer-logo-svg.footer-logo-glow .fl-ink path { fill: #8c3800; }
+/* Trang project: logo la path outline truc tiep, khong co .fl-ink */
+.footer-logo-svg.footer-logo-glow .fl-letter path { fill: #8c3800; }
 @media (hover: hover) and (pointer: fine) {
   .footer-logo:hover .footer-logo-glow { opacity: 1; }
 }
