@@ -368,11 +368,8 @@ ul { list-style: none; }
    khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
    "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
-.nav-logo { display: block; height: 1em; overflow: hidden; }
-.logo-roll { display: block; transition: transform 0.3s var(--ease-out); }
-.nav-logo:hover .logo-roll { transform: translateY(-1em); }
-body.footer-inview .logo-roll { transform: translateY(-2em); }
-body.footer-inview .nav-logo { pointer-events: none; }
+.nav-logo { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.65,0,.35,1), visibility 0.4s; }
+body.footer-inview .nav-logo { opacity: 0; transform: translateY(24px); visibility: hidden; pointer-events: none; }
 .nav-logo-svg {
   display: block;
   height: 1em;
