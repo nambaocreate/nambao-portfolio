@@ -74,7 +74,7 @@
       tags: ["BRAND IDENTITY", "LOGO DESIGN", "ART DIRECTION"],
       image: "assets/work/tad.jpg", alt: "Board tổng hợp các dự án của Tad.atelier", width: 1400, height: 892 },
     { id: "vibe", title: "VIBE Expo", year: "2026", tag: "Architecture",
-      tagline: "Where the World Sees Vietnamese Interiors Grow",
+      tagline: "An Interior & Build Expo on the Move",
       caseStudy: "/work/vibe",
       hero: { src: "/assets/case-study/vibe/00-hero-hd.jpg", width: 3840, height: 2038 },
       tags: ["BRAND IDENTITY", "EVENT DESIGN", "EXHIBITION DESIGN", "STAGE DESIGN"],
