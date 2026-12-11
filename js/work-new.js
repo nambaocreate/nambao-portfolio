@@ -62,7 +62,7 @@
       hero: { src: "/assets/case-study/rmit25/01-hero.jpg", width: 1920, height: 1080 },
       image: "assets/work/rmit25.jpg", alt: "Billboard 25 Years Of Progress trên mặt tiền gỗ", width: 1920, height: 1080 },
     { id: "dothanh", title: "Việt Cổ Truyện", year: "2026", tag: "Art",
-      tagline: "A Digital Home for the Folk Tales of 54 Peoples",
+      tagline: "A Roof for Vietnam’s Fairy Tales",
       caseStudy: "/work/viet-co-truyen",
       hero: { src: "/assets/case-study/viet-co-truyen/00-hero-hd.jpg", width: 3840, height: 2050 },
       tags: ["BRAND IDENTITY", "ILLUSTRATION", "WEB DESIGN", "ART DIRECTION"],
