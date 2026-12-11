@@ -969,6 +969,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 .press-card:nth-child(4) { z-index: 4; }
 .press-card:nth-child(5) { z-index: 5; }
 .press-card:nth-child(6) { z-index: 6; }
+.press-card:nth-child(7) { z-index: 7; }
 
 .press-card-green { background: var(--green); }
 .press-card-orange { background: var(--orange); }
