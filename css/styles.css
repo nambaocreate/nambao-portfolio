@@ -398,6 +398,8 @@ ul { list-style: none; }
    thanh xám dùng chung một transform, cùng nhịp, nên không bao
    giờ tách rời hay lộ khe. Đóng thì dải bị kéo ngược vào tâm. */
 .nav-menu {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   list-style: none;
@@ -418,6 +420,7 @@ ul { list-style: none; }
 /* Chu MENU canh giua cuc tron khi menu dong, mo di khi mo. */
 .nav-menu-label {
   position: absolute;
+  z-index: 0;
   right: 52px;
   top: 50%;
   transform: translateY(-50%);
@@ -427,12 +430,14 @@ ul { list-style: none; }
   text-transform: uppercase;
   color: #000;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
 }
 .nav-menu-wrap:hover .nav-menu-label,
 .nav-menu-wrap.is-menu-open .nav-menu-label {
   opacity: 0;
+  visibility: hidden;
   transform: translateY(-50%) translateX(8px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
 }
 
 /* Dải giấy: 2 mảnh dùng CHUNG một transform (chỉ dịch ngang và ép
