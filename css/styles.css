@@ -352,8 +352,6 @@ ul { list-style: none; }
   padding-top: 30px; /* lề trên 30px (40px thu còn 75%) */
 }
 
-.nav-logo { transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.65,0,.35,1), visibility 0.45s; }
-body.footer-inview .nav-logo { opacity: 0; transform: translateY(28px); visibility: hidden; pointer-events: none; }
 .nav-logo {
   font-family: var(--font-script);
   font-size: 32px; /* thu nhỏ còn 75%: 42px xuống 32px */
@@ -370,6 +368,10 @@ body.footer-inview .nav-logo { opacity: 0; transform: translateY(28px); visibili
    khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
    "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
+.nav-logo { display: block; height: 1em; overflow: hidden; }
+.logo-roll { display: block; transition: transform 0.3s var(--ease-out); }
+.nav-logo:hover .logo-roll, body.footer-inview .logo-roll { transform: translateY(-1em); }
+body.footer-inview .nav-logo { pointer-events: none; }
 .nav-logo-svg {
   display: block;
   height: 1em;

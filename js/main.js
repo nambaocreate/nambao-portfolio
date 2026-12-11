@@ -85,6 +85,19 @@
     el.appendChild(buildCopy(true));
   });
 
+
+  /* ---------- Logo nav cuon nhu chu nav (hover + an o footer) ---------- */
+  document.querySelectorAll(".nav-logo").forEach(function (logo) {
+    if (logo.querySelector(".logo-roll")) return;
+    var roll = document.createElement("span");
+    roll.className = "logo-roll";
+    while (logo.firstChild) roll.appendChild(logo.firstChild);
+    var clone = roll.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    logo.appendChild(roll);
+    logo.appendChild(clone);
+  });
+
   /* ---------- 2. Hiện dần khi cuộn ---------- */
   var revealEls = document.querySelectorAll(".reveal, .reveal--fade, .reveal-clip, .footer-draw");
 
