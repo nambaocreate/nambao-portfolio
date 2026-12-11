@@ -1071,7 +1071,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   z-index: 5;
   display: flex;
   flex-direction: column;
-  padding: clamp(48px, 11.7vh, 126px) var(--pad) clamp(24px, 5.3vh, 40px); /* lề dưới 40px, đúng margin Figma */
+  padding: clamp(88px, 15.5vh, 168px) var(--pad) clamp(24px, 5.3vh, 40px); /* tren day xuong tranh nav logo + MENU, duoi 40px margin Figma */
   overflow: hidden; /* cắt chữ logo tràn viền ở biên footer */
 }
 
