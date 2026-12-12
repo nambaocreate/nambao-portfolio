@@ -281,11 +281,12 @@
   .intro { grid-template-columns: 1fr; }
   .intro-card { justify-self: end; }
 
-  .exp-row { flex-direction: column; height: auto; }
-  .exp-card, .exp-card.is-active { flex: none; }
-  .exp-panel { position: relative; min-height: 220px; }
-  .exp-card.is-active .exp-panel { right: 0; }
-  .exp-img { display: none; }
+  /* Thẻ xếp dọc, cao cố định. Như desktop: thẻ ở giữa màn hình
+     (js/home.js) mở ra, panel co lại và ảnh trượt ra bên phải. */
+  .exp-row { flex-direction: column; height: auto; --imgw: 40%; }
+  .exp-card, .exp-card.is-active { flex: none; height: clamp(300px, 46vw, 380px); }
+  .exp-card.is-active .exp-panel { right: calc(var(--imgw) - 10px); }
+  .exp-img { transform: translateX(-60%); }
   .exp-desc { transform: none; }
   .exp-desc-wrap { margin-top: 24px; }
   .exp-title { white-space: normal; }

@@ -1321,12 +1321,18 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .nav-logo { font-size: 27px; } /* 36px thu còn 75% */
   .nav-ball { width: 36px; height: 36px; } /* 48px thu còn 75% */
   .nav-ball-star { width: 21px; height: 20px; } /* 28x27 thu còn 75% */
+  /* Chữ MENU in hoa nên khung dòng (có chỗ cho phần đuôi chữ) làm chữ
+     trông lệch lên so với tâm cục cam: hạ xuống một chút. */
+  .nav-menu-label { transform: translateY(calc(-50% + 0.1em)); }
 
   /* Tắt hiệu ứng ghim và trượt đè trên mobile: các section
      xếp chồng bình thường, không sticky. */
-  .hero,
   .about,
   .awards { position: static; min-height: 0; }
+  /* Hero vẫn ghim (sticky) như desktop, phần nội dung (main) và
+     footer nằm lớp trên nên About trượt lên đè hero, hero đứng yên. */
+  .hero { position: sticky; top: 0; z-index: 1; }
+  main, .footer-curtain { position: relative; z-index: 2; }
 
   .about-intro,
   .about-what { grid-template-columns: 1fr; gap: 24px; }
@@ -1368,6 +1374,14 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
      card trước như bản desktop (card desktop đều 394px). Để auto thì
      card ngắn không che hết card dài, còn lòi tip ở dưới. */
   .press-card { flex: 1 1 auto; width: 100%; height: 340px; transform: none !important; position: sticky; top: 64px; }
+  /* Mỗi card ghim thấp hơn card trước 14px, nên khi card sau đè lên
+     vẫn thấy một dải mép trên của các card trước (như bản desktop). */
+  .press-card:nth-child(2) { top: calc(64px + 14px); }
+  .press-card:nth-child(3) { top: calc(64px + 28px); }
+  .press-card:nth-child(4) { top: calc(64px + 42px); }
+  .press-card:nth-child(5) { top: calc(64px + 56px); }
+  .press-card:nth-child(6) { top: calc(64px + 70px); }
+  .press-card:nth-child(7) { top: calc(64px + 84px); }
 
   .footer-top { flex-direction: column; gap: 48px; }
   .footer-cols { grid-template-columns: 1fr; gap: 48px; }

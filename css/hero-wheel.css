@@ -186,7 +186,9 @@
 
 @media (max-width: 767px) {
   .hero-wheel {
-    --hw-w: 46vw;
+    /* 46vw làm cụm cánh quạt rộng ~105vw, bị cắt 2 bên.
+       36vw: cụm còn ~82vw, nằm trọn màn hình. */
+    --hw-w: 36vw;
     --hw-height: 80svh;
   }
   /* Mobile: caption xếp ở đáy hero thay vì 2 bên */

@@ -381,22 +381,39 @@
     padding: 24px 20px 48px;
   }
 
+  /* Thứ tự (feedback 12/2026): Independent / Agency, mục lục, ảnh,
+     tên dự án. Chữ và khoảng cách thu gọn để trên điện thoại thấy được
+     tên dự án mà không phải cuộn. */
   .wn-main {
     display: flex;
     flex-direction: column;
-    padding-top: 40px;
+    padding-top: 24px;
   }
 
   .wn-left { display: contents; }
   .wn-switch { order: 1; gap: 24px; padding: 0 0 10px 0; }
   .wn-switch-btn { font-size: var(--fs-small); gap: 4px; }
   .wn-switch-num { font-size: 10px; margin-top: 1px; }
-  .wn-stack { order: 2; padding-top: 52px; }
-  .wn-info { order: 3; margin-top: 0; padding-top: 24px; }
-  .wn-toc { order: 4; margin-top: 32px; gap: 12px; }
-  .wn-toc-item { font-size: var(--fs-small); gap: 14px; }
-  .wn-title { white-space: normal; font-size: var(--fs-h2); }
+  .wn-toc { order: 2; margin-top: 16px; gap: 6px; }
+  .wn-toc-item { font-size: 12px; gap: 12px; }
+  .wn-stack { order: 3; padding-top: 40px; }
+  .wn-info { order: 4; margin-top: 0; padding-top: 16px; }
+  .wn-count { font-size: 11px; }
+  .wn-title { white-space: normal; font-size: 22px; margin-top: 2px; }
+  .wn-tags { margin-top: 8px; gap: 4px; }
+  .wn-tag { font-size: 9px; padding: 3px 6px; }
   .wn-card { touch-action: pan-y; }
+}
+
+/* Tấm nền trượt lên che trang Work khi mở case study (màn hẹp,
+   js/work-new.js). Nằm dưới lớp ảnh phóng (.wn-expand, z 2000). */
+.wn-expand-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1999;
+  background: var(--hero-bg, #f2f2f0);
+  pointer-events: none;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
