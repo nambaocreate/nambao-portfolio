@@ -208,6 +208,8 @@
   height: 46px;
 }
 
+a.aw-card { color: inherit; text-decoration: none; cursor: pointer; }
+.aw-arrow { width: 0.52em; height: 0.52em; margin-left: 0.22em; vertical-align: baseline; }
 .aw-card {
   position: absolute;
   top: 0;
