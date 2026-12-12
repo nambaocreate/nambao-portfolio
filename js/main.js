@@ -176,6 +176,15 @@
       link.addEventListener("mouseenter", function () { cursor.classList.add("cursor--soon"); });
       link.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--soon"); });
     });
+
+    // Phần tử có data-cursor="x" thì đĩa hiện nhãn x (vd. "home"
+    // ở link Back to home trang 404). Cần span data-cursor-label="x"
+    // trong .cursor và rule .cursor--x trong CSS.
+    document.querySelectorAll("[data-cursor]").forEach(function (el) {
+      var cls = "cursor--" + el.getAttribute("data-cursor");
+      el.addEventListener("mouseenter", function () { cursor.classList.add(cls); });
+      el.addEventListener("mouseleave", function () { cursor.classList.remove(cls); });
+    });
   }
 
   // Playground chưa có trang thật nên chưa bấm vào được, ở cả

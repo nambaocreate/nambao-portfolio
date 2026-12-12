@@ -1,0 +1,93 @@
+/* ================= TRANG 404 =================
+   Theo Figma Option 4 — Minimal (section "404 — 3 options"):
+   tiêu đề + 1 câu + 1 link gạch chân ở giữa, số 404 rất lớn
+   mờ 5% phía sau, bị cắt ở đáy màn hình. Hover link thì đĩa
+   cursor hiện chữ "Home" (data-cursor="home", xem main.js). */
+
+.nf-page {
+  background: var(--hero-bg);
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.nf-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 30px 40px 0;
+}
+
+.nf-main {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding: clamp(150px, 24svh, 240px) 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.nf-title {
+  font-size: clamp(40px, 4.583vw, 88px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.nf-text {
+  margin-top: clamp(16px, 1.25vw, 24px);
+  font-size: clamp(14px, 1.042vw, 20px);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  opacity: 0.6;
+}
+
+.nf-btn {
+  margin-top: clamp(28px, 2.083vw, 40px);
+  padding: 12px 24px;
+  font-size: clamp(12px, 0.729vw, 14px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* Số 404 nền: 760px trên khung 1920 (39.6vw), 38% chiều cao bị cắt ở đáy. */
+.nf-bg {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 38%);
+  margin: 0;
+  font-size: 39.6vw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  /* Figma: fill đen 5% + radial cam #e67021 50% -> 0 phủ lên trên.
+     Gradient chạy theo chuột (--mx / --my / --ga do JS trong 404.html),
+     chỉ hiện khi chuột ở trên số 404. */
+  --mx: 50%;
+  --my: 50%;
+  --ga: 0;
+  color: transparent;
+  background:
+    radial-gradient(circle 22vw at var(--mx) var(--my),
+      rgba(230, 112, 33, calc(0.5 * var(--ga))), rgba(230, 112, 33, 0)),
+    linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05));
+  -webkit-background-clip: text;
+  background-clip: text;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 767px) {
+  .nf-nav { padding: 24px 20px 0; }
+  .nf-main { padding-top: 200px; }
+  .nf-bg { font-size: 59vw; } /* 230px trên khung 390 */
+}
