@@ -186,6 +186,7 @@
   var pressCards = pressRow ? Array.from(pressRow.querySelectorAll(".press-card")) : [];
   var pressGeom = null; // { thresholds[], maxT }
   var pressTicking = false;
+  var pressCleared = false;
 
   // Đo hình học một lần (và mỗi lần đổi kích thước), không đo
   // trong từng khung cuộn để tránh layout thrashing.
@@ -219,9 +220,15 @@
     pressTicking = false;
     if (!pressWrap || !pressRow || !pressCards.length) return;
     if (reduceMotion || window.innerWidth <= 900) {
-      pressCards.forEach(function (card) { card.style.transform = ""; });
+      // Mobile khong chay hieu ung nay: chi xoa transform mot lan,
+      // khong ghi style moi frame cuon (gay paint thua tren may yeu).
+      if (!pressCleared) {
+        pressCleared = true;
+        pressCards.forEach(function (card) { card.style.transform = ""; });
+      }
       return;
     }
+    pressCleared = false;
     if (!pressGeom) measurePress();
     if (!pressGeom) return;
     // Tiến độ đo qua wrapper ngoài (cao 300vh): 0 khi wrapper
@@ -425,6 +432,27 @@
 
   // Nghiêng card theo chuột, giống card trang Work
   // (perspective 900, tối đa 10 độ, về lại mượt khi rời chuột).
+  /* Hero sticky nam sau main suot trang: cuon qua khoi hero thi an
+     han khoi nay de Safari iOS khong phai composite lop 3D toan man
+     hinh moi frame cuon o cac muc duoi (Awards, Press). Layout giu
+     nguyen vi chi doi visibility. */
+  var heroEl = document.querySelector(".hero");
+  if (heroEl) {
+    var heroTicking = false, heroHidden = false;
+    var updateHeroLayer = function () {
+      heroTicking = false;
+      var hide = window.scrollY > window.innerHeight * 1.2;
+      if (hide !== heroHidden) {
+        heroHidden = hide;
+        heroEl.style.visibility = hide ? "hidden" : "";
+      }
+    };
+    window.addEventListener("scroll", function () {
+      if (!heroTicking) { heroTicking = true; requestAnimationFrame(updateHeroLayer); }
+    }, { passive: true });
+    updateHeroLayer();
+  }
+
   /* ---------- Hero "Scroll down": ẩn lúc đầu, hiện sau 5s; cuộn
      xuống thì fade mất, cuộn về đầu trang (sau 5s) thì hiện lại. ---------- */
   var heroScroll = document.querySelector(".hero-scroll");

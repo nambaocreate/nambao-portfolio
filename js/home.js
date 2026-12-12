@@ -87,20 +87,31 @@
   var awRows = Array.prototype.slice.call(document.querySelectorAll(".aw-row"));
   if (awRows.length) {
     var awMq = window.matchMedia("(max-width: 900px)");
-    var awTick = false, awCur = null;
+    var awTick = false, awCur = null, awGeom = [];
+    // Cache tam va chieu cao tung hang theo toa do trang, do lai khi
+    // doi kich thuoc, tai xong trang va font. Vong cuon chi lam phep
+    // tinh voi scrollY, khong doc layout moi frame (may yeu de giat).
+    function docTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function awMeasure() {
+      awGeom = awRows.map(function (r) {
+        return { c: docTop(r) + r.offsetHeight / 2, h: r.offsetHeight };
+      });
+    }
     function awPick() {
       awTick = false;
       var best = null;
       if (awMq.matches) {
-        var mid = window.innerHeight / 2, bestD = Infinity;
-        awRows.forEach(function (r) {
-          var b = r.getBoundingClientRect();
-          if (b.bottom < 0 || b.top > window.innerHeight) return;
-          var d = Math.abs(b.top + b.height / 2 - mid);
-          if (d < bestD) { bestD = d; best = r; }
+        var mid = window.scrollY + window.innerHeight / 2, bestD = Infinity, bestH = 0;
+        awGeom.forEach(function (g, i) {
+          var d = Math.abs(g.c - mid);
+          if (d < bestD) { bestD = d; best = awRows[i]; bestH = g.h; }
         });
         // Chỉ tô khi tâm hàng đủ gần giữa màn (trong một chiều cao hàng).
-        if (best && bestD > best.offsetHeight) best = null;
+        if (best && bestD > bestH) best = null;
       }
       if (best === awCur) return;
       if (awCur) awCur.classList.remove("is-center");
@@ -108,8 +119,12 @@
       awCur = best;
     }
     function awOnScroll() { if (!awTick) { awTick = true; requestAnimationFrame(awPick); } }
+    function awRemeasure() { awMeasure(); awOnScroll(); }
     window.addEventListener("scroll", awOnScroll, { passive: true });
-    window.addEventListener("resize", awOnScroll);
+    window.addEventListener("resize", awRemeasure);
+    window.addEventListener("load", awRemeasure);
+    if (document.fonts) document.fonts.ready.then(awRemeasure);
+    awMeasure();
     awPick();
   }
 
@@ -161,6 +176,7 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(splitAll);
     var lastW = window.innerWidth, splitT;
     window.addEventListener("resize", function () {
+      if (window.innerWidth === lastW) return;
       measure();
       clearTimeout(splitT);
       splitT = setTimeout(function () {
@@ -185,16 +201,22 @@
       // Cảm ứng: không có hover, nên thẻ nằm giữa màn hình khi cuộn sẽ mở
       // (ảnh trượt ra như hover desktop). Chạm vẫn mở thẻ đó ngay.
       var mq = window.matchMedia("(max-width: 900px)");
-      var ticking = false;
+      var ticking = false, centers = [];
+      // Cache tam the nhu Awards: vong cuon khong doc layout moi frame.
+      function measureCenters() {
+        centers = cards.map(function (c) {
+          var t = 0, el = c;
+          while (el) { t += el.offsetTop; el = el.offsetParent; }
+          return t + c.offsetHeight / 2;
+        });
+      }
       function pickCenter() {
         ticking = false;
         if (!mq.matches) return;
-        var mid = window.innerHeight / 2, best = null, bestD = Infinity;
-        cards.forEach(function (c) {
-          var r = c.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight) return;
-          var d = Math.abs(r.top + r.height / 2 - mid);
-          if (d < bestD) { bestD = d; best = c; }
+        var mid = window.scrollY + window.innerHeight / 2, best = null, bestD = Infinity;
+        centers.forEach(function (c, i) {
+          var d = Math.abs(c - mid);
+          if (d < bestD) { bestD = d; best = cards[i]; }
         });
         // Mở sớm ngay khi thẻ vào tới khoảng 80% chiều cao màn hình
         // (tâm thẻ cách giữa màn hình dưới nửa chiều cao màn hình),
@@ -205,8 +227,12 @@
         if (!best || !best.classList.contains("is-active")) setActive(best);
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickCenter); } }
+      function remeasure() { measureCenters(); onScroll(); }
       window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
+      window.addEventListener("resize", remeasure);
+      window.addEventListener("load", remeasure);
+      if (document.fonts) document.fonts.ready.then(remeasure);
+      measureCenters();
       pickCenter();
       cards.forEach(function (c) {
         c.addEventListener("click", function () { setActive(c.classList.contains("is-active") && !mq.matches ? null : c); });
