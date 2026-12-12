@@ -577,6 +577,28 @@
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    placeSwitchBar();
+  }
+
+  /* Gạch đen dưới tab đang chọn: đo vị trí và bề ngang của nút (gồm
+     số đếm) rồi trượt tới đó. Lần đo đầu không có transition. */
+  function placeSwitchBar() {
+    if (!switchEl) return;
+    var on = switchEl.querySelector(".wn-switch-btn.is-active");
+    if (!on) return;
+    switchEl.style.setProperty("--bar-x", on.offsetLeft + "px");
+    switchEl.style.setProperty("--bar-w", on.offsetWidth + "px");
+    if (!switchEl.classList.contains("is-measured")) {
+      requestAnimationFrame(function () { switchEl.classList.add("is-measured"); });
+    }
+  }
+
+  /* Số dự án mỗi nhóm, lấy từ dữ liệu để luôn khớp: (07) */
+  if (switchEl) {
+    switchEl.querySelectorAll("[data-count]").forEach(function (el) {
+      var coll = COLLECTIONS[el.getAttribute("data-count")];
+      if (coll) el.textContent = "(" + pad(coll.length) + ")";
+    });
   }
 
   function switchCollection(name) {
@@ -840,6 +862,7 @@
     resizeRaf = requestAnimationFrame(function () {
       ALL.forEach(function (p) { gsap.killTweensOf(cards[p.id].el); });
       placeAll();
+      placeSwitchBar();
     });
   });
 
@@ -848,7 +871,7 @@
   renderToc();
   renderInfo();
   placeAll();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeAll(); placeSwitchBar(); });
   window.addEventListener("load", placeAll);
   requestAnimationFrame(function () { viewer.classList.add("is-ready"); });
 })();
