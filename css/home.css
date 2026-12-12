@@ -270,25 +270,54 @@
 /* Footer truot de len Press: Press ghim yen, footer o layer
    tren truot len de kin Press trong 100vh cuon cuoi. */
 @media (min-width: 901px) {
-  .press-wrap { height: 400vh; }
+  /* 100svh Press + quãng ghim chồng thẻ + 100svh footer trượt lên.
+     Quãng ghim --press-pin do main.js (measurePress) đặt bằng đúng
+     quãng thẻ trượt ngang (cuộn 1px = thẻ chạy 1px), KHÔNG theo vh:
+     trước đây cố định 200vh nên màn desktop cao (2000px+) phải cuộn
+     rất lâu mà thẻ gần như không nhúc nhích, như bị kẹt. */
+  .press-wrap { height: calc(200svh + var(--press-pin, 200svh)); }
+  /* Màn cao: đẩy tiêu đề + hàng thẻ (~456px) xuống gần giữa thay vì
+     dính mép trên với 2/3 màn trống. Màn thường (≤ ~1250px) vẫn 170px. */
+  .press { padding-top: max(170px, calc((100svh - 456px) / 2 - 200px)); }
   .footer-curtain { position: relative; z-index: 5; margin-top: -100svh; }
   body.home .footer { position: relative; z-index: 5; }
 }
 .press-card-blue { background: var(--blue); }
+
+/* Ngắt dòng title chỉ dùng ở mobile / tablet */
+.exp-br { display: none; }
 
 /* ---------------- Mobile / tablet ---------------- */
 @media (max-width: 900px) {
   .intro { grid-template-columns: 1fr; }
   .intro-card { justify-self: end; }
 
-  .exp-row { flex-direction: column; height: auto; }
-  .exp-card, .exp-card.is-active { flex: none; }
-  .exp-panel { position: relative; min-height: 220px; }
-  .exp-card.is-active .exp-panel { right: 0; }
-  .exp-img { display: none; }
-  .exp-desc { transform: none; }
+  /* Thẻ xếp dọc, cao cố định. Như desktop: thẻ ở giữa màn hình
+     (js/home.js) mở ra, panel co lại và ảnh trượt ra bên phải. */
+  .exp-row { flex-direction: column; height: auto; --imgw: 40%; }
+  .exp-card, .exp-card.is-active { flex: none; height: clamp(300px, 46vw, 380px); }
+  .exp-card.is-active .exp-panel { right: calc(var(--imgw) - 10px); }
+  .exp-img { transform: translateX(-60%); }
+  /* Như desktop: description ẩn khi thẻ chưa mở, trượt lên khi thẻ mở
+     (dùng chung rule .exp-card.is-active .exp-desc ở trên). */
   .exp-desc-wrap { margin-top: 24px; }
-  .exp-title { white-space: normal; }
+  /* Chữ không tự co giãn theo panel đang chạy: description rộng cố định
+     bằng đúng bề rộng nội dung panel lúc MỞ XONG (thẻ 100cqw, ảnh 40%,
+     panel phải = 40% - 10px, padding 2 x 20px). Chỉ trượt lên SAU khi
+     panel về đúng vị trí cuối (delay = --exp-dur); đóng thì ẩn ngay. */
+  .exp-card { container-type: inline-size; }
+  .exp-desc {
+    width: calc(60cqw + 10px - 40px);
+    max-width: none;
+    transition: transform 0.2s ease;
+  }
+  .exp-card.is-active .exp-desc {
+    transition: transform 0.5s var(--exp-ease) var(--exp-dur);
+  }
+  /* Title giữ nguyên số dòng dù thẻ mở hay đóng: "Industrial Design"
+     luôn 2 hàng (br.exp-br trong index.html), không ngắt dòng lại khi cuộn. */
+  .exp-title { white-space: nowrap; }
+  .exp-br { display: inline; }
 
   .aw-row { height: auto; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.15); }
   /* Mobile: tên giải và kết quả (Winner/Nominated) cùng một hàng,

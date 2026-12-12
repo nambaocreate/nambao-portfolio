@@ -204,6 +204,9 @@
       return initialLeft - finalLeft;
     });
     pressGeom = { thresholds: thresholds, maxT: thresholds[n - 1] };
+    // Quãng cuộn khi ghim = quãng thẻ trượt ngang (tối thiểu 800px),
+    // không phụ thuộc chiều cao màn (css/home.css .press-wrap).
+    pressWrap.style.setProperty("--press-pin", Math.max(800, Math.round(pressGeom.maxT)) + "px");
   }
 
   function updatePress() {

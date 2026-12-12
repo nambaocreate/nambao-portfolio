@@ -72,6 +72,13 @@
   color: #000;
 }
 
+/* Chữ MENU đổi màu theo nav như logo: trắng trên hero, đen khi đã
+   cuộn qua (mặc định .nav-menu-label đặt cứng #000 ở styles.css). */
+.cs-hero .nav .nav-menu-label {
+  color: inherit;
+  transition: color 0.3s ease, opacity 0.15s ease, visibility 0s 0.15s;
+}
+
 /* Scrim sau nav, chỉ trang TH28 (nền hồng nhạt ở đầu hero làm chữ
    trắng khó đọc): dải tối mờ ở mép trên, chỉ hiện khi nav còn trắng
    trên hero, ẩn khi nav đã đen. Tạo bằng JS (xem js/case-study.js,

@@ -18,12 +18,9 @@
    ============================================================ */
 html { scroll-behavior: auto; /* Lenis smooth scroll, không để CSS smooth scroll đánh nhau */ }
 
-/* Ẩn thanh cuộn (vẫn cuộn bằng chuột, bàn phím, cảm ứng như thường).
-   Trang /work không có thanh cuộn nên khung mở rộng của transition
-   kết thúc ở đúng 100vw; nếu trang này có thanh cuộn thì hero hẹp
-   hơn ~15px, ảnh cover bị crop lại và nhảy ngay khi vừa sang trang. */
-html { scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
+/* Trang project giữ thanh cuộn bình thường. Khung phóng của transition
+   (js/expand-to-case.js, js/work-new.js) đã trừ bề rộng thanh cuộn nên
+   vẫn kết thúc khít hero. */
 
 .egg {
   --egg-bg: #f2f2f0;
@@ -60,12 +57,16 @@ html::-webkit-scrollbar { display: none; }
 .egg .hero .media { margin: 0; border-radius: 0; width: 100%; }
 .egg .hero img { height: 100vh; max-height: 1860px; object-fit: cover; }
 
-/* Nav: chỉ logo đổi màu theo hero, chữ menu luôn đen. Ghi đè
+/* Nav: logo và chữ MENU trắng trên hero, đen khi cuộn qua (feedback
+   menu trắng đầu trang project); phần còn lại của nav vẫn đen. Ghi đè
    case-study.css (.cs-hero .nav trắng trên hero) chỉ trên
    trang này; TH28 không đổi. */
 .egg .cs-hero .nav { color: #000; }
 .egg .cs-hero .nav .nav-logo { color: #fff; transition: color 0.3s ease; }
-.egg .cs-hero .nav.cs-nav--dark .nav-logo { color: #000; }
+.egg .cs-hero .nav .nav-logo,
+.egg .cs-hero .nav .nav-menu-label { color: #fff; }
+.egg .cs-hero .nav.cs-nav--dark .nav-logo,
+.egg .cs-hero .nav.cs-nav--dark .nav-menu-label { color: #000; }
 .egg .case-title {
   display: flex; justify-content: space-between; gap: 40px;
   padding-top: clamp(60px, 6.25vw, 120px);

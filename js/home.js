@@ -114,8 +114,30 @@
       row.addEventListener("pointerleave", function () { setActive(null); });
       row.addEventListener("focusout", function (e) { if (!row.contains(e.relatedTarget)) setActive(null); });
     } else {
+      // Cảm ứng: không có hover, nên thẻ nằm giữa màn hình khi cuộn sẽ mở
+      // (ảnh trượt ra như hover desktop). Chạm vẫn mở thẻ đó ngay.
+      var mq = window.matchMedia("(max-width: 900px)");
+      var ticking = false;
+      function pickCenter() {
+        ticking = false;
+        if (!mq.matches) return;
+        var mid = window.innerHeight / 2, best = null, bestD = Infinity;
+        cards.forEach(function (c) {
+          var r = c.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          var d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestD) { bestD = d; best = c; }
+        });
+        // Chỉ mở khi tâm thẻ đủ gần giữa màn hình (trong nửa chiều cao thẻ).
+        if (best && bestD > best.offsetHeight * 0.6) best = null;
+        if (!best || !best.classList.contains("is-active")) setActive(best);
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickCenter); } }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      pickCenter();
       cards.forEach(function (c) {
-        c.addEventListener("click", function () { setActive(c.classList.contains("is-active") ? null : c); });
+        c.addEventListener("click", function () { setActive(c.classList.contains("is-active") && !mq.matches ? null : c); });
       });
     }
   }

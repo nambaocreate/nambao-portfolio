@@ -291,7 +291,15 @@
     var c = cards[p.id];
     var img = c && c.img;
     var rect = img ? img.getBoundingClientRect() : null;
-    var vw = document.documentElement.clientWidth || window.innerWidth;
+    /* Mọi trang đều có thanh cuộn như nhau, nên hero trang project rộng
+       innerWidth trừ thanh cuộn. Đo bằng div tạm (cùng cách với
+       js/expand-to-case.js) để vẫn đúng khi trang Work không cuộn. */
+    var sbProbe = document.createElement("div");
+    sbProbe.style.cssText = "position:absolute;top:-9999px;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden";
+    var sbInner = sbProbe.appendChild(document.createElement("div")); // đo số lẻ, clientWidth làm tròn
+    document.body.appendChild(sbProbe);
+    var vw = window.innerWidth - (100 - sbInner.getBoundingClientRect().width);
+    sbProbe.remove();
     var vh = window.innerHeight;
     var hw = (p.hero && p.hero.width) || 1920;
     var hh = (p.hero && p.hero.height) || 1080;
@@ -300,7 +308,8 @@
        tỉ lệ gốc vw * hh/hw. Hero thường (TH28, height auto) thì
        đích vẫn là tỉ lệ gốc. Overlay và hero đều object-fit cover
        nên crop trùng nhau, chuyển trang không nhảy. */
-    var targetH = p.heroFull ? Math.min(vh, hh) : Math.round(vw * hh / hw);
+    /* ≤800px hero full (EGG:01) về height:auto (egg-01.css), nên đích theo tỉ lệ ảnh */
+    var targetH = (p.heroFull && vw > 800) ? Math.min(vh, hh) : vw * hh / hw; // không làm tròn: hero height:auto ra số lẻ
     var target = { x: 0, y: 0, w: vw, h: targetH };
     var heroSrc = (p.hero && p.hero.src) || p.image;
 
@@ -336,6 +345,17 @@
     gsap.set(overlay, { left: start.left, top: start.top, width: start.width, height: start.height, borderRadius: r0 });
     if (cursorEl) gsap.to(cursorEl, { opacity: 0, duration: 0.2 });
 
+    // Màn hẹp: ảnh phóng ra chỉ phủ phần trên màn hình, phần dưới vẫn lộ
+    // trang Work cũ nên trông như trùng lặp. Thêm một tấm nền (màu nền
+    // trang case study) trượt từ dưới lên che trang cũ, nằm ngay dưới ảnh.
+    if (!isPinnedLayout()) {
+      var curtain = document.createElement("div");
+      curtain.className = "wn-expand-curtain";
+      curtain.setAttribute("aria-hidden", "true");
+      document.body.appendChild(curtain);
+      gsap.fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: reduceMotion ? 0 : 0.6, ease: "power3.inOut" });
+    }
+
     var expanded = new Promise(function (resolve) {
       gsap.to(overlay, { left: target.x, top: target.y, width: target.w, height: target.h, borderRadius: 0,
         duration: reduceMotion ? 0 : 0.75, ease: "expo.inOut", onComplete: resolve });
@@ -353,7 +373,7 @@
   // Bấm Back: trang trả về từ bfcache với overlay còn phủ màn hình.
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
-    var ov = document.querySelectorAll(".wn-expand");
+    var ov = document.querySelectorAll(".wn-expand, .wn-expand-curtain");
     for (var i = 0; i < ov.length; i++) ov[i].remove();
     expanding = false;
     if (cursorEl) { gsap.set(cursorEl, { clearProps: "opacity" }); cursorEl.style.opacity = ""; }
@@ -729,10 +749,13 @@
     var el = e.target.closest(".wn-card");
     if (!el) return;
     var c = cards[el.getAttribute("data-id")];
+    // Màn hẹp: vuốt ở bất kỳ lớp nào trong chồng ảnh cũng kéo ảnh trước,
+    // cho dễ bắt bằng ngón tay (không phải nhắm đúng ảnh trước).
+    if (c && c.kind === "layer" && !isPinnedLayout()) { c = cards[list[current].id]; el = c.el; }
     if (!c || c.kind !== "front" || isBusy()) return;
     measure();
     drag = { c: c, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: gsap.getProperty(el, "x"),
-      oy: gsap.getProperty(el, "y"), active: false, vertical: isPinnedLayout() };
+      oy: gsap.getProperty(el, "y"), active: false, vertical: isPinnedLayout(), lx: e.clientX, lt: now(), v: 0 };
   });
 
   window.addEventListener("pointermove", function (e) {
@@ -749,6 +772,10 @@
       gsap.set(drag.c.el, { zIndex: 140 });
     }
     e.preventDefault();
+    // Vận tốc ngang (px/ms) để vẩy nhanh một đoạn ngắn cũng chuyển dự án.
+    var tnow = now();
+    drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / Math.max(tnow - drag.lt, 1)) * 0.4;
+    drag.lx = e.clientX; drag.lt = tnow;
     if (drag.vertical) {
       // Kéo lên bị hãm (chỉ đi 35%) vì tờ trước không thể chui vào chồng.
       var y = dy > 0 ? dy : dy * 0.35;
@@ -769,9 +796,12 @@
     setTimeout(function () { suppressClick = false; }, 50);
     var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
     var amount = d.vertical ? dy : -dx;
+    // Màn hẹp: ngưỡng 50px (thay 90/60), hoặc vẩy nhanh từ 20px.
+    if (!d.vertical && Math.abs(dx) > 20 && Math.abs(d.v) > 0.5 && now() - d.lt < 120) amount = d.v < 0 ? 999 : -999;
+    var fwd = d.vertical ? 90 : 50, back = d.vertical ? -60 : -50;
     pendingStep = 0;
-    if (amount > 90 && current < list.length - 1) { goTo(current + 1, { dragged: d.c }); return; }
-    if (amount < -60 && current > 0) {
+    if (amount > fwd && current < list.length - 1) { goTo(current + 1, { dragged: d.c }); return; }
+    if (amount < back && current > 0) {
       var s0 = stateFor(0);
       gsap.to(d.c.el, tweenVars(s0, { duration: 0.5, ease: "power3.out" }));
       goTo(current - 1);

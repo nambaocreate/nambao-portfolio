@@ -461,15 +461,59 @@ export function initHeroWheel(root, options = {}) {
     addBoost(e.deltaY * unit);
   }
 
+  // Cảm ứng: vuốt NGANG trên hero = kéo xoay vòng như kéo chuột (khoá trục
+  // sau 8px đầu); vuốt DỌC vẫn cuộn trang và tăng tốc vòng như cũ.
+  // CSS .hero-wheel { touch-action: pan-y } để trình duyệt không chiếm
+  // cử chỉ ngang, nên không cần preventDefault.
   let lastTouchY = null;
-  function onTouchStart(e) { lastTouchY = e.touches[0].clientY; }
+  let touch = null; // { x0, y0, axis: null | 'x' | 'y', onWheel }
+  function onTouchStart(e) {
+    const t = e.touches[0];
+    lastTouchY = t.clientY;
+    if (!state.dragging) state.dragDist = 0; // lần vuốt trước không được chặn cú chạm mở card
+    touch = e.touches.length === 1
+      ? { x0: t.clientX, y0: t.clientY, axis: null, onWheel: root.contains(e.target) }
+      : null;
+  }
   function onTouchMove(e) {
     if (lastTouchY == null) return;
-    const y = e.touches[0].clientY;
+    const t = e.touches[0];
+    if (touch && touch.onWheel && !touch.axis) {
+      const dx = t.clientX - touch.x0, dy = t.clientY - touch.y0;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+        touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (touch.axis === 'x' && !state.focusing) {
+          state.dragging = true;
+          state.dragLastX = t.clientX;
+          state.dragLastT = performance.now();
+          state.dragVel = 0;
+          state.dragDist = 0;
+          if (state.hovered) setHover(null);
+          root.classList.add('hw-dragging');
+        }
+      }
+    }
+    if (touch && touch.axis === 'x') {
+      if (!state.dragging) return;
+      const now = performance.now();
+      const dx = t.clientX - state.dragLastX;
+      const dtd = Math.max(now - state.dragLastT, 1);
+      state.dragVel = state.dragVel * 0.65 + (dx / dtd) * 1000 * 0.35;
+      state.dragLastX = t.clientX;
+      state.dragLastT = now;
+      state.dragDist += Math.abs(dx);
+      state.angle += dx * DRAG_FACTOR;
+      return;
+    }
+    const y = t.clientY;
     addBoost((lastTouchY - y) * 1.5);
     lastTouchY = y;
   }
-  function onTouchEnd() { lastTouchY = null; }
+  function onTouchEnd() {
+    if (touch && touch.axis === 'x') onDragEnd();
+    lastTouchY = null;
+    touch = null;
+  }
 
   function listen(target, type, fn, opts) {
     target.addEventListener(type, fn, opts);
@@ -486,6 +530,7 @@ export function initHeroWheel(root, options = {}) {
   listen(window, 'touchstart', onTouchStart, { passive: true });
   listen(window, 'touchmove', onTouchMove, { passive: true });
   listen(window, 'touchend', onTouchEnd, { passive: true });
+  listen(window, 'touchcancel', onTouchEnd, { passive: true });
 
   // ---------- Chạy / dừng ----------
   let running = false;

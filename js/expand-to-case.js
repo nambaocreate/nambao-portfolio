@@ -12,13 +12,17 @@ export function expandToCase(opts) {
   expandToCase.busy = true;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Trang hero full màn (EGG:01) ẩn thanh cuộn nên hero rộng đúng
-  // innerWidth; trang hero thường còn thanh cuộn nên hero = clientWidth.
-  const vw = opts.heroFull ? window.innerWidth : (document.documentElement.clientWidth || window.innerWidth);
+  // Mọi trang đều có thanh cuộn như nhau, nên hero trang project rộng
+  // innerWidth trừ bề rộng thanh cuộn. Đo bằng div tạm thay vì lấy
+  // clientWidth trang hiện tại, để vẫn đúng khi trang nguồn không cuộn.
+  // Lệch vài px là crossfade chuyển trang lộ ra thành nháy.
+  const vw = expandToCase.pageWidth();
   const vh = window.innerHeight;
   const hw = opts.heroW || 1920;
   const hh = opts.heroH || 1080;
-  const targetH = opts.heroFull ? Math.min(vh, hh) : Math.round(vw * hh / hw);
+  // Không làm tròn: hero height:auto ra số lẻ (vd 543.46), lệch 1px cũng thấy.
+  // ≤800px hero full (EGG:01) về height:auto (egg-01.css), nên đích theo tỉ lệ ảnh
+  const targetH = (opts.heroFull && vw > 800) ? Math.min(vh, hh) : vw * hh / hw;
 
   const overlay = document.createElement("div");
   overlay.className = "wn-expand";
@@ -91,6 +95,18 @@ export function expandToCase(opts) {
     requestAnimationFrame(() => requestAnimationFrame(() => { location.href = opts.href; }));
   });
 }
+
+// Bề rộng nội dung của một trang có thanh cuộn: innerWidth trừ thanh cuộn
+// (0 với thanh cuộn overlay trên Mac/mobile). Dùng chung với js/work-new.js.
+expandToCase.pageWidth = window.pageWidthWithScrollbar = function () {
+  const d = document.createElement("div");
+  d.style.cssText = "position:absolute;top:-9999px;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden";
+  const c = d.appendChild(document.createElement("div")); // đo số lẻ, clientWidth làm tròn
+  document.body.appendChild(d);
+  const sb = 100 - c.getBoundingClientRect().width;
+  d.remove();
+  return window.innerWidth - sb;
+};
 
 // Bấm Back: trang trả về từ bfcache với overlay còn phủ màn hình.
 window.addEventListener("pageshow", (e) => {

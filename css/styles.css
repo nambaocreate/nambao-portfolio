@@ -1334,12 +1334,24 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .nav-logo { font-size: 27px; } /* 36px thu còn 75% */
   .nav-ball { width: 36px; height: 36px; } /* 48px thu còn 75% */
   .nav-ball-star { width: 21px; height: 20px; } /* 28x27 thu còn 75% */
+  /* Chữ MENU in hoa nên khung dòng (có chỗ cho phần đuôi chữ) làm chữ
+     trông lệch lên so với tâm cục cam: hạ xuống một chút. */
+  .nav-menu-label { transform: translateY(calc(-50% + 0.1em)); }
 
   /* Tắt hiệu ứng ghim và trượt đè trên mobile: các section
      xếp chồng bình thường, không sticky. */
-  .hero,
   .about,
   .awards { position: static; min-height: 0; }
+  /* Hero vẫn ghim (sticky) như desktop, phần nội dung (main) và
+     footer nằm lớp trên nên About trượt lên đè hero, hero đứng yên. */
+  .hero { position: sticky; top: 0; z-index: 1; }
+  main, .footer-curtain { position: relative; z-index: 2; }
+  /* Trang chủ: như desktop, footer trượt lên đè Press. Cuối hàng thẻ
+     Press có khoảng đệm 100svh (.press-row::after) để chồng thẻ vẫn
+     ghim yên; footer kéo lên 100svh (margin âm) nằm đúng trên khoảng
+     đệm đó và ở lớp trên, nên nó trượt lên che chồng thẻ đang đứng yên. */
+  .home .press-row::after { content: ""; flex: 0 0 100svh; }
+  .home .footer-curtain { z-index: 3; margin-top: -100svh; }
 
   .about-intro,
   .about-what { grid-template-columns: 1fr; gap: 24px; }
@@ -1380,7 +1392,19 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   /* Chiều cao CỐ ĐỊNH cho mọi card (không auto): card sau mới đè kín
      card trước như bản desktop (card desktop đều 394px). Để auto thì
      card ngắn không che hết card dài, còn lòi tip ở dưới. */
-  .press-card { flex: 1 1 auto; width: 100%; height: 340px; transform: none !important; position: sticky; top: 64px; }
+  /* Mobile: mỗi card ghim lại (sticky) khi cuộn tới, card sau trượt
+     lên đè card trước nhưng ghim thấp hơn một dải --strip, nên luôn
+     thấy mép trên của TẤT CẢ card trước (như dải lộ ở desktop), kể cả
+     khi card cuối đã lên. Dải co theo chiều cao màn hình để card cuối
+     vẫn nằm trọn trong màn hình: 64 + 6 dải + card 300 + 24 <= 100svh. */
+  .press-row { --strip: clamp(28px, calc((100svh - 64px - 300px - 24px) / 6), 56px); }
+  .press-card { flex: 1 1 auto; width: 100%; height: 300px; transform: none !important; position: sticky; top: 64px; }
+  .press-card:nth-child(2) { top: calc(64px + var(--strip) * 1); }
+  .press-card:nth-child(3) { top: calc(64px + var(--strip) * 2); }
+  .press-card:nth-child(4) { top: calc(64px + var(--strip) * 3); }
+  .press-card:nth-child(5) { top: calc(64px + var(--strip) * 4); }
+  .press-card:nth-child(6) { top: calc(64px + var(--strip) * 5); }
+  .press-card:nth-child(7) { top: calc(64px + var(--strip) * 6); }
 
   .footer-top { flex-direction: column; gap: 48px; }
   .footer-cols { grid-template-columns: 1fr; gap: 48px; }
