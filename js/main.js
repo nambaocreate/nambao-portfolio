@@ -160,24 +160,31 @@
       media.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--open"); });
     });
 
-    // Mục Playground trong nav chưa có trang thật: hover vào thì
-    // đĩa hiện chữ "coming soon", đúng motif đĩa ở trang Work
-    // (đĩa đen 140px, chữ 8px, theo chuột). Chỉ Playground mới
-    // có, Work / About / Contact không có. Đĩa có
-    // pointer-events: none nên không cản việc bấm Playground,
-    // và chỉ thêm class cho con trỏ nên không động tới hiệu
-    // ứng roll chữ của mục này.
+    // Mục Playground ở nav và footer chưa có trang thật: hover
+    // vào thì đĩa hiện chữ "coming soon", đúng motif đĩa ở
+    // trang Work (đĩa đen 140px, chữ 8px, theo chuột). Chỉ
+    // Playground mới có, Work / About / Contact không có.
+    // Bấm vào Playground không đi đâu cả, đoạn chặn click ở
+    // ngay dưới khối con trỏ này.
     // Hang Awards co link: dia mui ten cheo mo tab moi nhu Agency Works.
     document.querySelectorAll("a.aw-card").forEach(function (row) {
       row.addEventListener("mouseenter", function () { cursor.classList.add("cursor--newtab"); });
       row.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--newtab"); });
     });
 
-    document.querySelectorAll(".nav-pill--playground").forEach(function (link) {
+    document.querySelectorAll('.nav-pill--playground, .footer-links a[href="/playground"]').forEach(function (link) {
       link.addEventListener("mouseenter", function () { cursor.classList.add("cursor--soon"); });
       link.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--soon"); });
     });
   }
+
+  // Playground chưa có trang thật nên chưa bấm vào được, ở cả
+  // nav lẫn footer. Khi nào thiết kế xong trang Playground
+  // thì bỏ đoạn này và đĩa "coming soon" ở trên.
+  document.querySelectorAll('.nav-pill--playground, .footer-links a[href="/playground"]').forEach(function (link) {
+    link.setAttribute("aria-disabled", "true");
+    link.addEventListener("click", function (e) { e.preventDefault(); });
+  });
 
   /* ---------- 4. Press chồng ngang từng card khi ghim ---------- */
   var pressWrap = document.querySelector(".press-wrap");
