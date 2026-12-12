@@ -154,6 +154,8 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .credits-list p + p { margin-top: 0.35em; }
 
 /* Link "View all projects" (Vore): cùng bậc label như các link khác. */
+/* Nhãn "Other Projects" bên trái, "View all projects" dạt sang lề phải, cùng hàng. */
+.cs-page .others__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .cs-page .others__all { font-size: var(--fs-label); font-weight: 500; color: inherit; text-underline-offset: 3px; }
 
 /* Vore: reel dọc 9:16 trên Vimeo, và GIF menu đã đổi sang MP4 lặp. */
