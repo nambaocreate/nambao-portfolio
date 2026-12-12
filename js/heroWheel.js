@@ -360,6 +360,7 @@ export function initHeroWheel(root, options = {}) {
   function onDragStart(e) {
     if (e.pointerType !== 'mouse' || e.button !== 0 || state.dragging) return;
     state.dragging = true;
+    state.dragSource = 'mouse';
     state.dragLastX = e.clientX;
     state.dragLastT = performance.now();
     state.dragVel = 0;
@@ -368,8 +369,13 @@ export function initHeroWheel(root, options = {}) {
     root.classList.add('hw-dragging');
     try { root.setPointerCapture(e.pointerId); } catch (_) { /* trình duyệt cũ */ }
   }
-  function onDragEnd() {
+  function onDragEnd(e) {
     if (!state.dragging) return;
+    // Kéo bằng ngón tay chỉ kết thúc ở touchend/touchcancel. Bỏ qua
+    // pointerup/pointercancel của cảm ứng: trình duyệt bắn pointercancel
+    // khi ngón tay hơi lệch dọc (tưởng là cuộn trang) dù ngón tay vẫn còn
+    // trên màn hình, làm vòng bị "nhả" giữa chừng.
+    if (e && e.type && e.type.indexOf('pointer') === 0 && state.dragSource === 'touch') return;
     state.dragging = false;
     state.dragEndT = performance.now();
     root.classList.remove('hw-dragging');
@@ -484,6 +490,7 @@ export function initHeroWheel(root, options = {}) {
         touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         if (touch.axis === 'x' && !state.focusing) {
           state.dragging = true;
+          state.dragSource = 'touch';
           state.dragLastX = t.clientX;
           state.dragLastT = performance.now();
           state.dragVel = 0;
@@ -495,6 +502,8 @@ export function initHeroWheel(root, options = {}) {
     }
     if (touch && touch.axis === 'x') {
       if (!state.dragging) return;
+      // Giữ cử chỉ cho vòng: không để trang cuộn dọc khi đang kéo ngang.
+      if (e.cancelable) e.preventDefault();
       const now = performance.now();
       const dx = t.clientX - state.dragLastX;
       const dtd = Math.max(now - state.dragLastT, 1);
@@ -509,8 +518,9 @@ export function initHeroWheel(root, options = {}) {
     addBoost((lastTouchY - y) * 1.5);
     lastTouchY = y;
   }
-  function onTouchEnd() {
-    if (touch && touch.axis === 'x') onDragEnd();
+  function onTouchEnd(e) {
+    if (e && e.touches && e.touches.length) return; // còn ngón khác trên màn hình
+    if (touch && touch.axis === 'x') { state.dragSource = null; onDragEnd(); }
     lastTouchY = null;
     touch = null;
   }
@@ -528,7 +538,7 @@ export function initHeroWheel(root, options = {}) {
   listen(root, 'click', onClick);
   listen(window, 'wheel', onWheel, { passive: true });
   listen(window, 'touchstart', onTouchStart, { passive: true });
-  listen(window, 'touchmove', onTouchMove, { passive: true });
+  listen(window, 'touchmove', onTouchMove, { passive: false }); // preventDefault khi kéo ngang
   listen(window, 'touchend', onTouchEnd, { passive: true });
   listen(window, 'touchcancel', onTouchEnd, { passive: true });
 
