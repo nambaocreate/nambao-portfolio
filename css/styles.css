@@ -1227,7 +1227,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Trang project: logo la path outline truc tiep, khong co .fl-ink */
 .footer-logo-svg.footer-logo-glow .fl-letter path { fill: #8c3800; }
 @media (hover: hover) and (pointer: fine) {
-  .footer-logo:hover .footer-logo-glow { opacity: 1; }
+  /* Chi khi logo da ve xong (.is-drawn, js/main.js). */
+  .footer-logo.is-drawn:hover .footer-logo-glow { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-logo-glow { display: none; }

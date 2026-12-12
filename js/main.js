@@ -525,6 +525,30 @@
     if (defs) defs.remove();
     glow.querySelectorAll("[mask]").forEach(function (n) { n.removeAttribute("mask"); });
     footerLogo.appendChild(glow);
+
+    // Chi cho hover khi logo da ve xong: logo co hieu ung ve (.footer-draw)
+    // thi doi toi khi net cuoi cung ve xong (delay + thoi gian dai nhat cua
+    // cac .fl-stroke) moi them .is-drawn; CSS chi bat vet cam khi co class.
+    if (!footerLogo.classList.contains("footer-draw")) {
+      footerLogo.classList.add("is-drawn");
+    } else {
+      var secs = function (v) { return v.split(",").map(function (x) { x = x.trim(); return x.slice(-2) === "ms" ? parseFloat(x) / 1000 : parseFloat(x); }); };
+      var armDrawn = function () {
+        var end = 0;
+        footerSvg.querySelectorAll(".fl-stroke").forEach(function (st) {
+          var cs = getComputedStyle(st), d = secs(cs.transitionDelay), t = secs(cs.transitionDuration);
+          t.forEach(function (dur, i) { end = Math.max(end, (d[i % d.length] || 0) + dur); });
+        });
+        setTimeout(function () { footerLogo.classList.add("is-drawn"); }, end * 1000);
+      };
+      if (footerLogo.classList.contains("is-visible")) armDrawn();
+      else {
+        var drawObs = new MutationObserver(function () {
+          if (footerLogo.classList.contains("is-visible")) { drawObs.disconnect(); armDrawn(); }
+        });
+        drawObs.observe(footerLogo, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
     ["pointermove", "pointerenter"].forEach(function (ev) { footerLogo.addEventListener(ev, function (e) {
       var r = footerLogo.getBoundingClientRect();
       footerLogo.style.setProperty("--mx", (e.clientX - r.left) + "px");
