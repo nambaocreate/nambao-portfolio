@@ -5,9 +5,10 @@
       cùng một từ) thì không lật. Mặt đen có logo chỉ có lúc đầu.
    2) Expertise: một thẻ "đang mở" cho cả hàng, đổi bằng JS để chuyển
       từ thẻ này sang thẻ kia liền mạch (thẻ cũ thu lại cùng lúc thẻ mới
-      nở ra, đi qua khe giữa 2 thẻ không bị đóng/mở giật). Rời cả hàng
-      thì mọi thẻ cùng trở về bằng nhau. Bề rộng chạy bằng flex-grow
-      (số, nội suy mượt) thay vì đổi flex-basis. */
+      nở ra). Chỉ cuộn để reveal, không click, không hover: mobile thẻ
+      gần giữa màn hình thì mở, desktop tiến trình cuộn của hàng chọn
+      thẻ theo thứ tự. Bề rộng chạy bằng flex-grow (số, nội suy mượt)
+      thay vì đổi flex-basis. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -189,54 +190,55 @@
       row.classList.toggle("has-active", !!c);
     }
 
-    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (fine) {
-      cards.forEach(function (c) {
-        c.addEventListener("pointerenter", function () { setActive(c); });
-        c.addEventListener("focus", function () { setActive(c); });
-      });
-      row.addEventListener("pointerleave", function () { setActive(null); });
-      row.addEventListener("focusout", function (e) { if (!row.contains(e.relatedTarget)) setActive(null); });
-    } else {
-      // Cảm ứng: không có hover, nên thẻ nằm giữa màn hình khi cuộn sẽ mở
-      // (ảnh trượt ra như hover desktop). Chạm vẫn mở thẻ đó ngay.
-      var mq = window.matchMedia("(max-width: 900px)");
-      var ticking = false, centers = [];
-      // Cache tam the nhu Awards: vong cuon khong doc layout moi frame.
-      function measureCenters() {
-        centers = cards.map(function (c) {
-          var t = 0, el = c;
-          while (el) { t += el.offsetTop; el = el.offsetParent; }
-          return t + c.offsetHeight / 2;
-        });
-      }
-      function pickCenter() {
-        ticking = false;
-        if (!mq.matches) return;
-        var mid = window.scrollY + window.innerHeight / 2, best = null, bestD = Infinity;
+    // Khong click, khong hover: chi cuon de reveal.
+    // Mobile the xep doc: the nao gan giua man hinh nhat thi mo, mo som
+    // ngay khi the vao toi khoang 80% chieu cao man hinh nhu ban truoc.
+    // Desktop 4 the cung mot hang ngang nen khong co the gan giua hon
+    // the nao: tien trinh cuon cua hang qua man hinh chon the theo thu
+    // tu 1 toi 4, cuon nguoc len thi chay nguoc lai. Tam hang di tu
+    // 85% xuong 15% chieu cao man hinh thi di het 4 the.
+    var mq = window.matchMedia("(max-width: 900px)");
+    var ticking = false, centers = [], rowCenter = 0, rowBottom = 0;
+    // Cache tam the va tam hang theo toa do trang nhu Awards: vong
+    // cuon chi tinh voi scrollY, khong doc layout moi frame.
+    function docTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function measureCenters() {
+      centers = cards.map(function (c) { return docTop(c) + c.offsetHeight / 2; });
+      rowCenter = docTop(row) + row.offsetHeight / 2;
+      rowBottom = docTop(row) + row.offsetHeight;
+    }
+    function pickByScroll() {
+      ticking = false;
+      var vh = window.innerHeight, best = null;
+      if (mq.matches) {
+        var mid = window.scrollY + vh / 2, bestD = Infinity;
         centers.forEach(function (c, i) {
           var d = Math.abs(c - mid);
           if (d < bestD) { bestD = d; best = cards[i]; }
         });
-        // Mở sớm ngay khi thẻ vào tới khoảng 80% chiều cao màn hình
-        // (tâm thẻ cách giữa màn hình dưới nửa chiều cao màn hình),
-        // như desktop hover tới đâu mở tới đó. Trước đây chờ tâm thẻ
-        // vào trong 0.6 lần chiều cao thẻ quanh giữa màn hình nên
-        // chữ bắt đầu hiện trễ rõ rệt khi cuộn.
-        if (best && bestD > window.innerHeight * 0.5) best = null;
-        if (!best || !best.classList.contains("is-active")) setActive(best);
+        if (best && bestD > vh * 0.5) best = null;
+      } else {
+        var r = (rowCenter - window.scrollY) / vh;
+        if (r <= 0.85 && rowBottom > window.scrollY) {
+          var idx = Math.floor((0.85 - r) / 0.7 * cards.length);
+          if (idx < 0) idx = 0;
+          if (idx > cards.length - 1) idx = cards.length - 1;
+          best = cards[idx];
+        }
       }
-      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickCenter); } }
-      function remeasure() { measureCenters(); onScroll(); }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", remeasure);
-      window.addEventListener("load", remeasure);
-      if (document.fonts) document.fonts.ready.then(remeasure);
-      measureCenters();
-      pickCenter();
-      cards.forEach(function (c) {
-        c.addEventListener("click", function () { setActive(c.classList.contains("is-active") && !mq.matches ? null : c); });
-      });
+      if (!best || !best.classList.contains("is-active")) setActive(best);
     }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickByScroll); } }
+    function remeasure() { measureCenters(); onScroll(); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("load", remeasure);
+    if (document.fonts) document.fonts.ready.then(remeasure);
+    measureCenters();
+    pickByScroll();
   }
 })();
