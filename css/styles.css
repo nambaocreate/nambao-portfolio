@@ -379,7 +379,8 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   margin-left: calc(-1em * 120 / 2048);
 }
 
-.nav-menu-wrap {
+.nav-menu-wrap { /* nav align desktop: ha 1px cho thang tam logo va nut tron */
+  transform: translateY(1px);
   position: relative;
   display: flex;
   align-items: center;
