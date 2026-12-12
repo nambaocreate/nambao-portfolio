@@ -391,9 +391,12 @@
     animateInfo.last = now();
     var outD = quick ? 0.12 : 0.2, inAt = quick ? 0.14 : 0.22;
     infoTl = gsap.timeline({ delay: quick ? 0 : (delay || 0) });
-    infoTl.to(els, { y: dir > 0 ? -14 : 14, opacity: 0, duration: outD, ease: "power2.in", stagger: 0.02 }, 0);
+    // dir "sink" (đổi Independent/Agency): chữ cũ chìm xuống, chữ mới trồi lên.
+    var outY = dir === "sink" ? 14 : (dir > 0 ? -14 : 14);
+    var inY = dir === "sink" ? 18 : (dir > 0 ? 18 : -18);
+    infoTl.to(els, { y: outY, opacity: 0, duration: outD, ease: "power2.in", stagger: 0.02 }, 0);
     infoTl.add(renderInfo, inAt);
-    infoTl.fromTo(els, { y: dir > 0 ? 18 : -18, opacity: 0 },
+    infoTl.fromTo(els, { y: inY, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.4, ease: "power3.out", stagger: 0.04, clearProps: "transform,opacity" }, inAt + 0.02);
   }
 
@@ -614,40 +617,45 @@
     list = COLLECTIONS[name].slice();
     current = 0;
 
-    // Chồng cũ ra.
+    /* Cả chồng cùng một hướng, không mờ: chồng cũ trượt XUỐNG khỏi
+       đáy màn hình (giữ nguyên hình dạng chồng), chồng mới trồi LÊN
+       từ dưới đáy vào đúng chỗ, nằm trên chồng cũ. Chồng mới bắt đầu
+       khi chồng cũ mới đi được nửa đường để người xem không phải đợi. */
+    var DROP = R.vh + 40 - R.y;            // quãng đủ để tờ trước ra hẳn khỏi đáy
+    var OUT_DUR = reduceMotion ? 0 : 0.42;
+    var IN_AT = reduceMotion ? 0 : 0.16;
+    var IN_DUR = reduceMotion ? 0 : 0.6;
+    var STEP = reduceMotion ? 0 : 0.035;
+
+    // Chồng cũ ra: tờ trước đi trước, các lớp sau theo sát.
     oldList.forEach(function (p, i) {
       var c = cards[p.id];
       var rel = i - oldCurrent;
       gsap.killTweensOf(c.el);
       resetTilt(c);
       c.el.style.pointerEvents = "none";
-      if (rel === 0) {
-        gsap.set(c.el, { zIndex: 140 });
-        gsap.to(c.el, { y: R.vh + 40, rotation: -2.5, duration: reduceMotion ? 0 : 0.7, ease: "power3.in",
+      if (rel >= 0 && rel <= LAYERS) {
+        var from = stateFor(rel);
+        gsap.to(c.el, { y: from.y + DROP, duration: OUT_DUR, ease: "power2.in", delay: rel * STEP,
           onComplete: function () { gsap.set(c.el, { opacity: 0 }); applyKind(c, "out"); } });
-      } else if (rel > 0 && rel <= LAYERS) {
-        var r = stateFor(LAYERS + 1);
-        gsap.to(c.el, { y: r.y, scale: r.scale, opacity: 0, duration: reduceMotion ? 0 : 0.5, ease: "power2.in",
-          delay: (LAYERS - rel) * 0.04, onComplete: function () { applyKind(c, "out"); } });
       } else {
         gsap.set(c.el, { opacity: 0 });
         applyKind(c, "out");
       }
     });
 
-    // Chồng mới vào.
-    var IN_AT = reduceMotion ? 0 : 0.35;
+    // Chồng mới vào: lớp sau lên trước, tờ trước lên cuối và đè lên.
     list.forEach(function (p, i) {
       var c = cards[p.id];
       var s = stateFor(i);
       c.el.style.visibility = "";
-      if (s.kind === "front") {
-        gsap.set(c.el, tweenVars(stateFor(-1), { zIndex: 130, rotation: 2.5 }));
-        gsap.to(c.el, tweenVars(s, { duration: DUR, ease: "power3.out", delay: IN_AT + 0.15,
-          onComplete: function () { gsap.set(c.el, { zIndex: s.z }); } }));
+      gsap.killTweensOf(c.el);
+      if (i <= LAYERS) {
+        gsap.set(c.el, tweenVars(s, { y: s.y + DROP, opacity: 1, zIndex: s.z + 100 }));
+        gsap.to(c.el, { y: s.y, duration: IN_DUR, ease: "power3.out", delay: IN_AT + (LAYERS - i) * STEP,
+          onComplete: function () { gsap.set(c.el, { zIndex: s.z }); } });
       } else {
-        gsap.set(c.el, tweenVars(stateFor(LAYERS + 1), { zIndex: s.z, opacity: 0 }));
-        gsap.to(c.el, tweenVars(s, { duration: DUR * 0.8, ease: "power3.out", delay: IN_AT + (LAYERS - Math.min(i, LAYERS)) * 0.06 }));
+        gsap.set(c.el, tweenVars(s, { zIndex: s.z }));
       }
       applyKind(c, s.kind);
     });
@@ -655,12 +663,12 @@
     if (reduceMotion) { renderToc(); renderInfo(); }
     else {
       gsap.timeline()
-        .to(tocEl, { opacity: 0, y: -10, duration: 0.25, ease: "power2.in" })
+        .to(tocEl, { opacity: 0, y: 10, duration: 0.18, ease: "power2.in" })
         .add(renderToc)
-        .fromTo(tocEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity" });
-      animateInfo(IN_AT, 1);
+        .fromTo(tocEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", clearProps: "transform,opacity" });
+      animateInfo(0, "sink");
     }
-    lockFor((IN_AT + 0.15 + DUR) * 1000);
+    lockFor((IN_AT + LAYERS * STEP + IN_DUR) * 1000);
   }
 
   if (switchEl) {
