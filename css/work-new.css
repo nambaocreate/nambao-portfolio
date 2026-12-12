@@ -400,15 +400,15 @@
 .js .wn-viewer { opacity: 0; }
 .js .wn-viewer.is-ready { opacity: 1; }
 .work-new-page .nav-menu-label {
-  animation: wn-menu-label-in 0.8s cubic-bezier(.19, 1, .22, 1) 0.3s both;
+  animation: wn-menu-label-in 0.8s cubic-bezier(.19, 1, .22, 1) 0.3s backwards;
 }
 /* Trong lúc entrance chạy bằng GSAP thì tắt transition CSS trên cùng
    thuộc tính transform, tránh hai lớp motion chồng nhau gây ì. */
 .wn-viewer.is-entering .nav-logo-svg,
 .wn-cards.is-entering .wn-card-inner img { transition: none; }
 @keyframes wn-menu-label-in {
-  from { transform: translateY(calc(-50% + 14px)); }
-  to { transform: translateY(-50%); }
+  from { opacity: 0; transform: translateY(calc(-50% + 14px)); }
+  to { opacity: 1; transform: translateY(-50%); }
 }
 
 /* ---------- Màn hẹp (≤ 900px) ----------
