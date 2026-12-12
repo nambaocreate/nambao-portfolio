@@ -288,20 +288,18 @@ a.aw-card { color: inherit; text-decoration: none; cursor: pointer; }
 .press-wrap,
 .press { background: var(--home-white); }
 
-/* Footer truot de len Press: Press ghim yen, footer o layer
-   tren truot len de kin Press trong 100vh cuon cuoi. */
+/* Footer curtain: Press ghim trong luc chong the, xong main cuon
+   len nhu tam the bo goc, footer nam yen phia sau lo dan. */
 @media (min-width: 901px) {
   /* 100svh Press + quãng ghim chồng thẻ + 100svh footer trượt lên.
      Quãng ghim --press-pin do main.js (measurePress) đặt bằng đúng
      quãng thẻ trượt ngang (cuộn 1px = thẻ chạy 1px), KHÔNG theo vh:
      trước đây cố định 200vh nên màn desktop cao (2000px+) phải cuộn
      rất lâu mà thẻ gần như không nhúc nhích, như bị kẹt. */
-  .press-wrap { height: calc(200svh + var(--press-pin, 200svh)); }
+  .press-wrap { height: calc(100svh + var(--press-pin, 200svh)); }
   /* Màn cao: đẩy tiêu đề + hàng thẻ (~456px) xuống gần giữa thay vì
      dính mép trên với 2/3 màn trống. Màn thường (≤ ~1250px) vẫn 170px. */
   .press { padding-top: max(170px, calc((100svh - 456px) / 2 - 200px)); }
-  .footer-curtain { position: relative; z-index: 5; margin-top: -100svh; }
-  body.home .footer { position: relative; z-index: 5; }
 }
 .press-card-blue { background: var(--blue); }
 

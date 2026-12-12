@@ -485,19 +485,8 @@
 }
 
 /* ---------- Footer trên trang case study ---------- */
-.cs-footer {
-  min-height: 100svh;
-}
-
-/* Footer truot de len Other Projects: JS dich Other Projects
-   xuong dung bang quang cuon trong 100vh cuoi nen no dung yen,
-   footer o layer tren truot len de kin, giong trang chu. */
-@media (min-width: 901px) {
-  .cs-footer {
-    position: relative;
-    z-index: 5;
-  }
-}
+/* Footer curtain trang project: .cs-page la tam noi dung bo goc
+   cuon len, footer co dinh phia sau (css/styles.css). */
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

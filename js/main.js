@@ -88,7 +88,8 @@
 
 
   /* ---------- 2. Hiện dần khi cuộn ---------- */
-  var revealEls = document.querySelectorAll(".reveal, .reveal--fade, .reveal-clip, .footer-draw");
+  var revealEls = Array.from(document.querySelectorAll(".reveal, .reveal--fade, .reveal-clip, .footer-draw"))
+    .filter(function (el) { return !el.closest(".footer"); });
 
   // Stagger tự động: các con trong [data-stagger] lệch nhau 90ms.
   document.querySelectorAll("[data-stagger]").forEach(function (group) {
@@ -247,12 +248,12 @@
     pressCleared = false;
     if (!pressGeom) measurePress();
     if (!pressGeom) return;
-    // Tiến độ đo qua wrapper ngoài (cao 300vh): 0 khi wrapper
-    // vừa chạm đỉnh viewport (section trong bắt đầu ghim),
-    // 1 khi wrapper cuộn hết (section trong chuẩn bị nhả ghim
-    // để Footer trượt lên đè nó). Lúc section trong đang trượt
+    // Tiến độ đo qua wrapper ngoài: 0 khi wrapper vừa chạm đỉnh
+    // viewport (section trong bắt đầu ghim), 1 khi chồng thẻ xong
+    // và main bắt đầu cuộn lên lộ footer curtain phía sau.
+    // Lúc section trong đang trượt
     // lên đè Awards thì tiến độ vẫn là 0 nên card chưa chồng.
-    var total = pressWrap.offsetHeight - window.innerHeight * 2;
+    var total = pressWrap.offsetHeight - window.innerHeight;
     if (total <= 0) return;
     var rect = pressWrap.getBoundingClientRect();
     var progress = Math.min(Math.max(-rect.top / total, 0), 1);
@@ -298,7 +299,12 @@
       var target = document.querySelector(id);
       if (!target) return;
       event.preventDefault();
-      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      if (target.classList.contains("footer")) {
+        // Footer co dinh phia sau: cuon xuong cuoi trang de lo het.
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      }
       target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
     });
@@ -572,27 +578,6 @@
     navWrap.insertBefore(menuLabel, navBall);
   }
 
-  /* ---------- Other Projects dung yen, footer de len ---------- */
-  var others = document.querySelector(".others") || document.querySelector(".cs-next");
-  var csFooter = document.querySelector(".cs-footer");
-  if (others && csFooter && !reduceMotion) {
-    var pinTicking = false;
-    var pinOthers = function () {
-      pinTicking = false;
-      if (window.innerWidth <= 900) { others.style.transform = ""; return; }
-      var vh = window.innerHeight;
-      var top = csFooter.getBoundingClientRect().top;
-      var progress = Math.min(Math.max(vh - top, 0), vh);
-      others.style.transform = progress ? "translateY(" + progress + "px)" : "";
-    };
-    var requestPin = function () {
-      if (!pinTicking) { pinTicking = true; requestAnimationFrame(pinOthers); }
-    };
-    window.addEventListener("scroll", requestPin, { passive: true });
-    window.addEventListener("resize", requestPin);
-    pinOthers();
-  }
-
   /* ---------- Mobile: cuon xuong an nav, cuon len hien lai ----------
      Chi <= 900px va chi khi nav dang position: fixed (trang chu, Work).
      Desktop giu nav luon hien (logo chi truot mat khi toi footer, xem
@@ -620,11 +605,33 @@
     }, { passive: true });
   }
 
-  /* ---------- Logo nav bien mat khi vao footer ---------- */
+  /* ---------- Footer curtain: logo nav bien mat, reveal footer ----------
+     Footer co dinh sau noi dung nen IntersectionObserver luon thay no
+     trong viewport. Do tien do lo footer theo cuon: 0 khi tam noi
+     dung con che kin, 1 o cuoi trang. Logo lon ve khi lo duoc mot
+     phan, hang link reveal khi lo qua nua, logo nav truot mat khi
+     footer lo gan het (nhu moc -88% cu). */
   var siteFooter = document.querySelector(".footer");
-  if (siteFooter && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      document.body.classList.toggle("footer-inview", entries[0].isIntersecting);
-    }, { rootMargin: "-88% 0px 0px 0px" }).observe(siteFooter);
+  if (siteFooter) {
+    var footerTicking = false;
+    var updateFooterReveal = function () {
+      footerTicking = false;
+      var vh = window.innerHeight;
+      var max = document.documentElement.scrollHeight - vh;
+      var progress = Math.min(Math.max((window.scrollY - (max - vh)) / vh, 0), 1);
+      document.body.classList.toggle("footer-inview", progress > 0.88);
+      if (progress > 0.15) {
+        siteFooter.querySelectorAll(".footer-draw").forEach(function (el) { el.classList.add("is-visible"); });
+      }
+      if (progress > 0.55 || reduceMotion) {
+        siteFooter.querySelectorAll(".reveal, .reveal--fade").forEach(function (el) { el.classList.add("is-visible"); });
+      }
+    };
+    var requestFooterReveal = function () {
+      if (!footerTicking) { footerTicking = true; requestAnimationFrame(updateFooterReveal); }
+    };
+    window.addEventListener("scroll", requestFooterReveal, { passive: true });
+    window.addEventListener("resize", requestFooterReveal);
+    updateFooterReveal();
   }
 })();

@@ -1090,6 +1090,28 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   white-space: nowrap;
 }
 
+/* Tam noi dung phia tren footer: nen dac, bo goc duoi. overflow clip
+   (khong phai hidden) de sticky ben trong (Press, About) van chay. */
+body.home main,
+.cs-page {
+  position: relative;
+  z-index: 2;
+  border-radius: 0 0 28px 28px;
+  overflow: clip;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+body.home main { background: #f2f2f0; }
+body:has(> .footer), body:has(> .footer-curtain) { background: #d15e15; }
+/* Quang cuon cuoi trang dung chieu cao footer de tam noi dung cuon
+   het len, lo tron footer. Dung spacer thay margin-bottom vi margin
+   cuoi trang co the bi collapse khoi chieu cao cuon. */
+body:has(> .footer)::after,
+body:has(> .footer-curtain)::after {
+  content: "";
+  display: block;
+  height: 100svh;
+}
+
 /* ================= FOOTER (theo khung Footer trong Figma) =================
    Cao tối thiểu đúng một màn hình (100svh). Logo là flex item
    co giãn (object-fit contain, ôm đáy) nên dù màn hình thấp
@@ -1097,9 +1119,16 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .footer {
   background: #d15e15;
-  min-height: 100svh;
-  position: relative;
-  z-index: 5;
+  /* Curtain reveal: footer nam yen o day viewport phia sau noi dung,
+     noi dung (main trang chu / .cs-page trang project) la tam the
+     bo goc duoi cuon len, footer lo dan. Cao dung 100svh, noi dung
+     footer gon trong mot man hinh ke ca mobile (xem media duoi). */
+  height: 100svh;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   padding: clamp(88px, 15.5vh, 168px) var(--pad) clamp(24px, 5.3vh, 40px); /* tren day xuong tranh nav logo + MENU, duoi 40px margin Figma */
@@ -1371,13 +1400,10 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   /* Hero vẫn ghim (sticky) như desktop, phần nội dung (main) và
      footer nằm lớp trên nên About trượt lên đè hero, hero đứng yên. */
   .hero { position: sticky; top: 0; z-index: 1; }
-  main, .footer-curtain { position: relative; z-index: 2; }
-  /* Trang chủ: như desktop, footer trượt lên đè Press. Cuối hàng thẻ
-     Press có khoảng đệm 100svh (.press-row::after) để chồng thẻ vẫn
-     ghim yên; footer kéo lên 100svh (margin âm) nằm đúng trên khoảng
-     đệm đó và ở lớp trên, nên nó trượt lên che chồng thẻ đang đứng yên. */
-  .home .press-row::after { content: ""; flex: 0 0 100svh; }
-  .home .footer-curtain { z-index: 3; margin-top: -100svh; }
+  main { position: relative; z-index: 2; }
+  /* Footer curtain mobile: main bo goc duoi nho hon, footer nam yen
+     phia sau lo dan nhu desktop. */
+  body.home main, .cs-page { border-radius: 0 0 20px 20px; }
 
   .about-intro,
   .about-what { grid-template-columns: 1fr; gap: 24px; }
@@ -1432,8 +1458,13 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .press-card:nth-child(6) { top: calc(64px + var(--strip) * 5); }
   .press-card:nth-child(7) { top: calc(64px + var(--strip) * 6); }
 
-  .footer-top { flex-direction: column; gap: 48px; }
-  .footer-cols { grid-template-columns: 1fr; gap: 48px; }
+  .footer-top { flex-direction: column; gap: 32px; }
+  .footer-cols { grid-template-columns: 1fr; gap: 28px; }
+  /* Footer cao dung 100svh: gon khoang cach de du noi dung + logo
+     lon vua mot man hinh dien thoai, khong bi cat. */
+  .footer { padding-top: clamp(64px, 10vh, 96px); }
+  .footer-copy { margin-top: 28px; }
+  .footer-logo { flex: 0 1 auto; min-height: 0; }
 }
 
 @media (max-width: 640px) {
