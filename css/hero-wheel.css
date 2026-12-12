@@ -186,18 +186,51 @@
 
 @media (max-width: 767px) {
   .hero-wheel {
-    /* 46vw làm cụm cánh quạt rộng ~105vw, bị cắt 2 bên.
-       36vw: cụm còn ~82vw, nằm trọn màn hình. */
-    --hw-w: 36vw;
+    --hw-w: 46vw;
     --hw-height: 80svh;
+    /* Không cắt card trong khung hero: card tràn ra ngoài mép màn hình
+       thì cứ tràn (bị mép màn hình cắt, xem .hero bên dưới). */
+    overflow: visible;
   }
-  /* Mobile: caption xếp ở đáy hero thay vì 2 bên */
-  .hero-wheel .hw-cap {
-    top: auto;
-    bottom: 16px;
-    translate: none;
-    max-width: 48vw;
+
+  /* Mobile: caption ở đáy hero, dạng lưới 2 cột:
+       [eyebrow ]
+       [title   ] [description]
+     .hw-cap dùng display: contents để các dòng thành ô lưới trực tiếp,
+     nhờ vậy description đứng ngang hàng title (không theo eyebrow)
+     và mỗi cột có bề rộng riêng nên không đè lên nhau. */
+  .hero-wheel .hw-caption {
+    --cap-title: 18px;
+    --cap-desc: 11px;
+    inset: auto var(--hw-cap-gap) 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 2px; /* eyebrow sát title hơn */
+    align-items: start;
   }
+  .hero-wheel .hw-cap { display: contents; }
+  .hero-wheel .hw-cap-left > .hw-cap-line:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .hero-wheel .hw-cap-left > .hw-cap-line:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .hero-wheel .hw-cap-right > .hw-cap-line {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    /* Canh cap-line: đỉnh chữ hoa dòng đầu description ngang đỉnh chữ
+       hoa title. Libre Franklin: ascent .966, cap .685, content 1.212em.
+       Cap top = (lh - 1.212)/2 + .281 (em): title lh 1.05 -> .2em,
+       description lh 1.35 -> .35em. */
+    margin-top: calc(0.2 * var(--cap-title) - 0.35 * var(--cap-desc));
+  }
+  .hero-wheel .hw-cap-category { font-size: 9px; }
+  .hero-wheel .hw-cap-title { font-size: var(--cap-title); }
+  .hero-wheel .hw-cap-tagline { font-size: var(--cap-desc); }
+}
+
+/* Cắt phần card tràn ngang ở đúng mép màn hình (không tạo thanh
+   cuộn ngang, không phải scroll container nên sticky vẫn chạy). */
+@media (max-width: 767px) {
+  .hero { overflow-x: clip; }
 }
 
 @media (prefers-reduced-motion: reduce) {
