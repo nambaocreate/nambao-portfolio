@@ -1326,6 +1326,10 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Đĩa "Coming Soon": cùng cỡ 120px với đĩa Open/Read/View cho
    consistent; chữ 8px vẫn vừa trong đĩa 120px. */
 .cursor--soon { width: 120px; height: 120px; }
+/* Cursor mui ten mo tab moi cua Agency Works, dung cho hang Awards co link. */
+.cursor.cursor--newtab { width: 88px; height: 88px; }
+.cursor--newtab [data-cursor-label="newtab"] { opacity: 1; }
+.cursor [data-cursor-label="newtab"] { display: flex; }
 .cursor--soon [data-cursor-label="soon"] { opacity: 1; font-size: var(--fs-micro); }
 
 @media (hover: none) {

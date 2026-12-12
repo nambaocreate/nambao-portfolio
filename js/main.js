@@ -167,6 +167,12 @@
     // pointer-events: none nên không cản việc bấm Playground,
     // và chỉ thêm class cho con trỏ nên không động tới hiệu
     // ứng roll chữ của mục này.
+    // Hang Awards co link: dia mui ten cheo mo tab moi nhu Agency Works.
+    document.querySelectorAll("a.aw-card").forEach(function (row) {
+      row.addEventListener("mouseenter", function () { cursor.classList.add("cursor--newtab"); });
+      row.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--newtab"); });
+    });
+
     document.querySelectorAll(".nav-pill--playground").forEach(function (link) {
       link.addEventListener("mouseenter", function () { cursor.classList.add("cursor--soon"); });
       link.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--soon"); });
