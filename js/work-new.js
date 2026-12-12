@@ -291,7 +291,9 @@
     var c = cards[p.id];
     var img = c && c.img;
     var rect = img ? img.getBoundingClientRect() : null;
-    var vw = document.documentElement.clientWidth || window.innerWidth;
+    /* Mọi trang project ẩn thanh cuộn (case-study-page.css, egg-01.css)
+       nên hero rộng đúng innerWidth, không phải clientWidth. */
+    var vw = window.innerWidth;
     var vh = window.innerHeight;
     var hw = (p.hero && p.hero.width) || 1920;
     var hh = (p.hero && p.hero.height) || 1080;
@@ -300,7 +302,7 @@
        tỉ lệ gốc vw * hh/hw. Hero thường (TH28, height auto) thì
        đích vẫn là tỉ lệ gốc. Overlay và hero đều object-fit cover
        nên crop trùng nhau, chuyển trang không nhảy. */
-    var targetH = p.heroFull ? Math.min(vh, hh) : Math.round(vw * hh / hw);
+    var targetH = p.heroFull ? Math.min(vh, hh) : vw * hh / hw; // không làm tròn: hero height:auto ra số lẻ
     var target = { x: 0, y: 0, w: vw, h: targetH };
     var heroSrc = (p.hero && p.hero.src) || p.image;
 

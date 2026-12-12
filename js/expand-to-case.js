@@ -12,13 +12,15 @@ export function expandToCase(opts) {
   expandToCase.busy = true;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Trang hero full màn (EGG:01) ẩn thanh cuộn nên hero rộng đúng
-  // innerWidth; trang hero thường còn thanh cuộn nên hero = clientWidth.
-  const vw = opts.heroFull ? window.innerWidth : (document.documentElement.clientWidth || window.innerWidth);
+  // Mọi trang project đều ẩn thanh cuộn (case-study-page.css, egg-01.css)
+  // nên hero rộng đúng innerWidth. Dùng clientWidth (trừ thanh cuộn trang
+  // hiện tại) thì khung cuối hụt ~15px và crossfade lộ ra thành nháy.
+  const vw = window.innerWidth;
   const vh = window.innerHeight;
   const hw = opts.heroW || 1920;
   const hh = opts.heroH || 1080;
-  const targetH = opts.heroFull ? Math.min(vh, hh) : Math.round(vw * hh / hw);
+  // Không làm tròn: hero height:auto ra số lẻ (vd 543.46), lệch 1px cũng thấy.
+  const targetH = opts.heroFull ? Math.min(vh, hh) : vw * hh / hw;
 
   const overlay = document.createElement("div");
   overlay.className = "wn-expand";
