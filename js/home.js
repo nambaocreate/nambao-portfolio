@@ -196,8 +196,12 @@
           var d = Math.abs(r.top + r.height / 2 - mid);
           if (d < bestD) { bestD = d; best = c; }
         });
-        // Chỉ mở khi tâm thẻ đủ gần giữa màn hình (trong nửa chiều cao thẻ).
-        if (best && bestD > best.offsetHeight * 0.6) best = null;
+        // Mở sớm ngay khi thẻ vào tới khoảng 80% chiều cao màn hình
+        // (tâm thẻ cách giữa màn hình dưới nửa chiều cao màn hình),
+        // như desktop hover tới đâu mở tới đó. Trước đây chờ tâm thẻ
+        // vào trong 0.6 lần chiều cao thẻ quanh giữa màn hình nên
+        // chữ bắt đầu hiện trễ rõ rệt khi cuộn.
+        if (best && bestD > window.innerHeight * 0.5) best = null;
         if (!best || !best.classList.contains("is-active")) setActive(best);
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickCenter); } }
