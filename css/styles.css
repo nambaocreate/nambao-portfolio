@@ -1333,11 +1333,12 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
      footer nằm lớp trên nên About trượt lên đè hero, hero đứng yên. */
   .hero { position: sticky; top: 0; z-index: 1; }
   main, .footer-curtain { position: relative; z-index: 2; }
-  /* Trang chủ: như desktop, footer trượt lên đè Press. main ghim theo
-     ĐÁY (sticky bottom 0): cuộn hết Press thì main đứng yên, footer ở
-     lớp trên trượt lên che dần. */
-  .home main { position: sticky; bottom: 0; }
-  .home .footer-curtain { z-index: 3; }
+  /* Trang chủ: như desktop, footer trượt lên đè Press. Cuối hàng thẻ
+     Press có khoảng đệm 100svh (.press-row::after) để chồng thẻ vẫn
+     ghim yên; footer kéo lên 100svh (margin âm) nằm đúng trên khoảng
+     đệm đó và ở lớp trên, nên nó trượt lên che chồng thẻ đang đứng yên. */
+  .home .press-row::after { content: ""; flex: 0 0 100svh; }
+  .home .footer-curtain { z-index: 3; margin-top: -100svh; }
 
   .about-intro,
   .about-what { grid-template-columns: 1fr; gap: 24px; }

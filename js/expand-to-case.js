@@ -12,10 +12,11 @@ export function expandToCase(opts) {
   expandToCase.busy = true;
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Mọi trang project đều ẩn thanh cuộn (case-study-page.css, egg-01.css)
-  // nên hero rộng đúng innerWidth. Dùng clientWidth (trừ thanh cuộn trang
-  // hiện tại) thì khung cuối hụt ~15px và crossfade lộ ra thành nháy.
-  const vw = window.innerWidth;
+  // Mọi trang đều có thanh cuộn như nhau, nên hero trang project rộng
+  // innerWidth trừ bề rộng thanh cuộn. Đo bằng div tạm thay vì lấy
+  // clientWidth trang hiện tại, để vẫn đúng khi trang nguồn không cuộn.
+  // Lệch vài px là crossfade chuyển trang lộ ra thành nháy.
+  const vw = expandToCase.pageWidth();
   const vh = window.innerHeight;
   const hw = opts.heroW || 1920;
   const hh = opts.heroH || 1080;
@@ -94,6 +95,18 @@ export function expandToCase(opts) {
     requestAnimationFrame(() => requestAnimationFrame(() => { location.href = opts.href; }));
   });
 }
+
+// Bề rộng nội dung của một trang có thanh cuộn: innerWidth trừ thanh cuộn
+// (0 với thanh cuộn overlay trên Mac/mobile). Dùng chung với js/work-new.js.
+expandToCase.pageWidth = window.pageWidthWithScrollbar = function () {
+  const d = document.createElement("div");
+  d.style.cssText = "position:absolute;top:-9999px;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden";
+  const c = d.appendChild(document.createElement("div")); // đo số lẻ, clientWidth làm tròn
+  document.body.appendChild(d);
+  const sb = 100 - c.getBoundingClientRect().width;
+  d.remove();
+  return window.innerWidth - sb;
+};
 
 // Bấm Back: trang trả về từ bfcache với overlay còn phủ màn hình.
 window.addEventListener("pageshow", (e) => {

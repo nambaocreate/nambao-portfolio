@@ -291,9 +291,15 @@
     var c = cards[p.id];
     var img = c && c.img;
     var rect = img ? img.getBoundingClientRect() : null;
-    /* Mọi trang project ẩn thanh cuộn (case-study-page.css, egg-01.css)
-       nên hero rộng đúng innerWidth, không phải clientWidth. */
-    var vw = window.innerWidth;
+    /* Mọi trang đều có thanh cuộn như nhau, nên hero trang project rộng
+       innerWidth trừ thanh cuộn. Đo bằng div tạm (cùng cách với
+       js/expand-to-case.js) để vẫn đúng khi trang Work không cuộn. */
+    var sbProbe = document.createElement("div");
+    sbProbe.style.cssText = "position:absolute;top:-9999px;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden";
+    var sbInner = sbProbe.appendChild(document.createElement("div")); // đo số lẻ, clientWidth làm tròn
+    document.body.appendChild(sbProbe);
+    var vw = window.innerWidth - (100 - sbInner.getBoundingClientRect().width);
+    sbProbe.remove();
     var vh = window.innerHeight;
     var hw = (p.hero && p.hero.width) || 1920;
     var hh = (p.hero && p.hero.height) || 1080;

@@ -11,12 +11,9 @@
    ============================================================ */
 html { scroll-behavior: auto; /* Lenis smooth scroll, không để CSS smooth scroll đánh nhau */ }
 
-/* Ẩn thanh cuộn (vẫn cuộn bằng chuột, bàn phím, cảm ứng như thường).
-   Trang /work không có thanh cuộn nên khung mở rộng của transition
-   kết thúc ở đúng 100vw; nếu trang này có thanh cuộn thì hero hẹp
-   hơn ~15px, ảnh cover bị crop lại và nhảy ngay khi vừa sang trang. */
-html { scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
+/* Trang project giữ thanh cuộn bình thường. Khung phóng của transition
+   (js/expand-to-case.js, js/work-new.js) đã trừ bề rộng thanh cuộn nên
+   vẫn kết thúc khít hero. */
 
 .cs-page {
   --cs-bg: #f2f2f0;
