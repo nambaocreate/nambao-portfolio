@@ -259,6 +259,15 @@
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
+  /* Chừa chỗ descender cho masked reveal lúc vào trang (js/work-new.js
+     trượt .wn-title-inner lên trong khung này), margin âm bù lại. */
+  padding-bottom: .12em;
+  margin-bottom: -.12em;
+}
+.wn-title-inner {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -382,12 +391,25 @@
 .wn-cards.no-hover .wn-media-hint { opacity: 0 !important; }
 
 /* ---------- Vào trang ---------- */
-.js .wn-viewer {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.7s ease, transform 0.7s var(--ease-out);
+/* Viewer chỉ giữ ẩn tới khung hình đầu (tránh nháy bố cục chưa đo),
+   không fade chung nữa: từng element có reveal riêng trong
+   js/work-new.js (logo, MENU, bộ chuyển nhóm, mục lục, thông tin,
+   chồng thẻ), chạy một lần khoảng 1,8 giây. Chữ MENU do js/main.js
+   tạo sau nên dùng CSS animation ở đây, chỉ trượt, không giữ opacity
+   để hover mở menu vẫn ẩn được như cũ. */
+.js .wn-viewer { opacity: 0; }
+.js .wn-viewer.is-ready { opacity: 1; }
+.work-new-page .nav-menu-label {
+  animation: wn-menu-label-in 0.8s cubic-bezier(.19, 1, .22, 1) 0.3s both;
 }
-.js .wn-viewer.is-ready { opacity: 1; transform: none; }
+/* Trong lúc entrance chạy bằng GSAP thì tắt transition CSS trên cùng
+   thuộc tính transform, tránh hai lớp motion chồng nhau gây ì. */
+.wn-viewer.is-entering .nav-logo-svg,
+.wn-cards.is-entering .wn-card-inner img { transition: none; }
+@keyframes wn-menu-label-in {
+  from { transform: translateY(calc(-50% + 14px)); }
+  to { transform: translateY(-50%); }
+}
 
 /* ---------- Màn hẹp (≤ 900px) ----------
    Trang cuộn dọc bình thường: nút Independent / Agency, chồng ảnh,
@@ -445,5 +467,6 @@
   .wn-toc-line,
   .js .wn-viewer { transition: none; transform: none; }
   .wn-toc.is-entering .wn-toc-item { animation: none; transform: none; }
+  .work-new-page .nav-menu-label { animation: none; }
   .js .wn-viewer { opacity: 1; }
 }

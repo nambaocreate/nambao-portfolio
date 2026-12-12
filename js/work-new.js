@@ -30,7 +30,11 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (typeof window.gsap === "undefined") return;
+  if (typeof window.gsap === "undefined") {
+    var v0 = document.getElementById("wn-viewer");
+    if (v0) v0.classList.add("is-ready");
+    return;
+  }
   var gsap = window.gsap;
 
   /* ---------- Dữ liệu: Independent Works ----------
@@ -396,7 +400,7 @@
   function renderInfo() {
     var p = list[current];
     if (!p) return;
-    titleEl.textContent = p.title;
+    titleEl.innerHTML = '<span class="wn-title-inner">' + p.title + "</span>";
     tagsEl.innerHTML = p.tags.map(function (t) { return '<li class="wn-tag">' + t + "</li>"; }).join("");
     countEl.textContent = pad(current + 1) + "/" + pad(list.length);
   }
@@ -915,12 +919,90 @@
     });
   });
 
+  /* ---------- Reveal lúc vào trang (một lần, khoảng 1,8 giây) ----------
+     Mọi element đều có motion riêng, không pop up: logo trượt lên
+     trong khung che sẵn của nó, nút tròn MENU phóng từ nhỏ, bộ chuyển
+     nhóm trượt lên trong khe che, mục lục masked line reveal (CSS ở
+     renderToc), bộ đếm và tag fade kèm trượt ngắn so le, tiêu đề lớn
+     masked reveal, chồng thẻ mở dần từ dưới lên kèm ảnh phóng nhẹ
+     trong khung, lớp sau hiện trước rồi tờ trước đè lên sau cùng.
+     Chỉ tween element con (inner, img, span) chứ không tween vị trí
+     card, nên tương tác ngay giữa entrance (wheel, drag, bấm mục
+     lục, đổi nhóm) không vỡ layout và entrance không chạy lại.
+     Xong từng tween đều clearProps để hover, gạch chân tab và các
+     motion cũ giữ nguyên hành vi. */
+  function entrance() {
+    if (reduceMotion) return null;
+    var ease = "expo.out";
+    viewer.classList.add("is-entering");
+    layer.classList.add("is-entering");
+    var tl = gsap.timeline({ paused: true, defaults: { ease: ease },
+      onComplete: function () {
+        viewer.classList.remove("is-entering");
+        layer.classList.remove("is-entering");
+      } });
+    var logoSvg = viewer.querySelector(".nav-logo-svg");
+    var ball = viewer.querySelector(".nav-ball");
+    var switchBtns = switchEl ? switchEl.querySelectorAll(".wn-switch-btn") : [];
+    var switchBar = switchEl ? switchEl.querySelector(".wn-switch-bar") : null;
+    var titleInner = titleEl.querySelector(".wn-title-inner");
+    var tagEls = tagsEl.querySelectorAll(".wn-tag");
+
+    if (logoSvg) {
+      tl.fromTo(logoSvg, { yPercent: 110 },
+        { yPercent: 0, duration: 0.9, clearProps: "transform" }, 0.05);
+    }
+    if (ball) {
+      tl.fromTo(ball, { scale: 0.4, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)", clearProps: "transform,opacity" }, 0.15);
+    }
+    if (switchEl) {
+      // Khe che cắt trên dưới, chừa hai bên cho số đếm (07) không bị xén.
+      gsap.set(switchEl, { clipPath: "inset(0 -12% 0 -2%)" });
+      tl.fromTo(switchEl, { opacity: 0 },
+        { opacity: 1, duration: 0.6, clearProps: "opacity" }, 0.1);
+      tl.fromTo(switchBtns, { yPercent: 110 },
+        { yPercent: 0, duration: 1.0, stagger: 0.08, clearProps: "transform",
+          onComplete: function () { gsap.set(switchEl, { clearProps: "clipPath" }); } }, 0.18);
+      if (switchBar) {
+        tl.fromTo(switchBar, { opacity: 0 },
+          { opacity: 1, duration: 0.5, clearProps: "opacity" }, 0.55);
+      }
+    }
+    // Chồng thẻ: lớp sâu nhất hiện trước, tờ trước sau cùng.
+    for (var rel = LAYERS; rel >= 0; rel--) {
+      var p = list[current + rel];
+      if (!p) continue;
+      var c = cards[p.id];
+      var at = 0.3 + (LAYERS - rel) * 0.08;
+      tl.fromTo(c.inner, { clipPath: "inset(100% 0 0 0)" },
+        { clipPath: "inset(0% 0 0 0)", duration: 1.05, clearProps: "clipPath" }, at);
+      tl.fromTo(c.img, { scale: 1.16 },
+        { scale: 1.02, duration: 1.2, clearProps: "transform" }, at);
+    }
+    tl.fromTo(countEl, { y: 14, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, clearProps: "transform,opacity" }, 0.5);
+    if (titleInner) {
+      tl.fromTo(titleInner, { yPercent: 110 },
+        { yPercent: 0, duration: 1.0, clearProps: "transform" }, 0.58);
+    }
+    if (tagEls.length) {
+      tl.fromTo(tagEls, { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, clearProps: "transform,opacity" }, 0.78);
+    }
+    return tl;
+  }
+
   /* ---------- Khởi tạo ---------- */
   renderSwitch();
   renderToc();
   renderInfo();
   placeAll();
+  var entranceTl = entrance();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeAll(); placeSwitchBar(); });
   window.addEventListener("load", placeAll);
-  requestAnimationFrame(function () { viewer.classList.add("is-ready"); });
+  requestAnimationFrame(function () {
+    viewer.classList.add("is-ready");
+    if (entranceTl) entranceTl.play();
+  });
 })();
