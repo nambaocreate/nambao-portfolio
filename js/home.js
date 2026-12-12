@@ -96,9 +96,45 @@
       var W = T / 4 + imgw;
       var g = W < T ? (3 * W) / (T - W) : 3;
       row.style.setProperty("--g-open", g.toFixed(4));
+      // Bề rộng chữ của panel lúc thẻ mở xong: thẻ W, panel chừa ảnh
+      // (imgw - 10px), trừ padding 2 bên; tối đa 34ch như trước.
+      var pad = parseFloat(getComputedStyle(cards[0].querySelector(".exp-panel")).paddingLeft) || 0;
+      var probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;width:34ch";
+      cards[0].querySelector(".exp-desc").appendChild(probe); // 34ch theo cỡ chữ description
+      var ch34 = probe.getBoundingClientRect().width;
+      probe.remove();
+      var dw = Math.min(W - (imgw - 10) - 2 * pad, ch34);
+      row.style.setProperty("--desc-w", Math.floor(dw) + "px");
     }
     measure();
-    window.addEventListener("resize", measure);
+
+    // Tách description thành từng dòng (cùng cách js/case-study-page.js).
+    var descs = Array.prototype.slice.call(row.querySelectorAll(".exp-desc"));
+    function splitDesc(el) {
+      var text = el.dataset.src != null ? el.dataset.src : el.textContent.trim();
+      el.dataset.src = text;
+      el.classList.add("is-split");
+      el.innerHTML = text.split(/\s+/).map(function (w) { return '<span class="w">' + w + "</span>"; }).join(" ");
+      var lines = [], top = null;
+      el.querySelectorAll(".w").forEach(function (w) {
+        if (w.offsetTop !== top) { lines.push([]); top = w.offsetTop; }
+        lines[lines.length - 1].push(w.textContent);
+      });
+      el.innerHTML = lines.map(function (l, i) {
+        return '<span class="ln"><span style="--i:' + i + '">' + l.join(" ") + "</span></span>";
+      }).join("");
+    }
+    function splitAll() { descs.forEach(splitDesc); }
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(splitAll);
+    var lastW = window.innerWidth, splitT;
+    window.addEventListener("resize", function () {
+      measure();
+      clearTimeout(splitT);
+      splitT = setTimeout(function () {
+        if (window.innerWidth !== lastW) { lastW = window.innerWidth; splitAll(); }
+      }, 150);
+    });
 
     function setActive(c) {
       cards.forEach(function (o) { o.classList.toggle("is-active", o === c); });
