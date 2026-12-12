@@ -5,9 +5,9 @@
       cùng một từ) thì không lật. Mặt đen có logo chỉ có lúc đầu.
    2) Expertise: một thẻ "đang mở" cho cả hàng, đổi bằng JS để chuyển
       từ thẻ này sang thẻ kia liền mạch (thẻ cũ thu lại cùng lúc thẻ mới
-      nở ra). Chỉ cuộn để reveal, không click, không hover: mobile thẻ
-      gần giữa màn hình thì mở, desktop tiến trình cuộn của hàng chọn
-      thẻ theo thứ tự. Bề rộng chạy bằng flex-grow (số, nội suy mượt)
+      nở ra). Desktop (có chuột): hover. Cảm ứng: chỉ cuộn để reveal,
+      không click: mobile thẻ gần giữa màn hình thì mở, tablet ngang
+      tiến trình cuộn của hàng chọn thẻ theo thứ tự. Bề rộng chạy bằng flex-grow (số, nội suy mượt)
       thay vì đổi flex-basis. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -231,6 +231,19 @@
         }
       }
       if (!best || !best.classList.contains("is-active")) setActive(best);
+    }
+    // Máy có chuột (desktop): giữ hover như cũ, rê vào thẻ nào mở thẻ đó,
+    // rời cả hàng thì mọi thẻ về bằng nhau. Cuộn-để-mở ở trên chỉ chạy
+    // trên cảm ứng (mobile / tablet), không đụng tới desktop.
+    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (fine) {
+      cards.forEach(function (c) {
+        c.addEventListener("pointerenter", function () { setActive(c); });
+        c.addEventListener("focus", function () { setActive(c); });
+      });
+      row.addEventListener("pointerleave", function () { setActive(null); });
+      row.addEventListener("focusout", function (e) { if (!row.contains(e.relatedTarget)) setActive(null); });
+      return;
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickByScroll); } }
     function remeasure() { measureCenters(); onScroll(); }
