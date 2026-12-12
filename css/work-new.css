@@ -424,6 +424,18 @@
     padding: 24px 20px 48px;
   }
 
+  /* Nav cố định trên cùng khi cuộn (như trang chủ): trước đây nav nằm
+     trong luồng trang nên lướt xuống là mất. Bỏ ra khỏi luồng nên
+     .wn-main cộng thêm 33px (cao nav) để mọi thứ giữ nguyên chỗ. */
+  .wn-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 24px 20px 0;
+  }
+
   /* Thứ tự (feedback 12/2026): Independent / Agency, mục lục, ảnh,
      tên dự án. Chữ và khoảng cách thu gọn để trên điện thoại thấy được
      tên dự án mà không phải cuộn. */
@@ -431,8 +443,9 @@
     display: flex;
     flex-direction: column;
     /* 56px: nút Independent / Agency nằm dưới menu thả xuống của nav
-       (menu mở cao tới ~92px), không còn bị đè. */
-    padding-top: 56px;
+       (menu mở cao tới ~92px), không còn bị đè. +33px chỗ của nav
+       (nav giờ position: fixed, không chiếm chỗ trong luồng). */
+    padding-top: 89px;
   }
 
   .wn-left { display: contents; }
