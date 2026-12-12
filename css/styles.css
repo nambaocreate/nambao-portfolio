@@ -502,6 +502,11 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   justify-content: center;
   background: #cfeb15;
   color: #000;
+  /* Căn giữa optical: chữ toàn chữ hoa căn đúng tâm hình học vẫn trông
+     thấp (đã đo: tâm cap height trùng tâm thanh, Libre Franklin dùng
+     typo metrics nên mọi trình duyệt như nhau). Đệm dưới 2px để đẩy chữ
+     lên 1px cho mắt thấy giữa. */
+  padding-bottom: 2px;
   -webkit-mask:
     radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
@@ -536,7 +541,8 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
 .nav-menu-bar .nav-pill {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
+  /* -1px: căn giữa optical, giống .nav-pill--contact. */
+  transform: translateY(calc(-50% - 1px));
   padding: 0;
   background: none;
 }
@@ -1413,6 +1419,11 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 @media (max-width: 640px) {
   .nav { padding-top: 24px; } /* 32px thu còn 75% */
   .nav-logo { font-size: 23px; } /* 30px thu còn 75% */
+  /* Căn giữa optical: tâm dải chữ thường của "nambao" (không tính nét
+     b cao) thấp hơn tâm cục tròn và chữ MENU 1.77px ở cỡ 23px, nên đẩy
+     khối logo lên 0.077em. Dịch khối a (không dịch svg bên trong) vì
+     svg đã dùng transform cho hiệu ứng ẩn logo khi tới footer. */
+  .nav-logo { transform: translateY(-0.077em); }
   .nav-ball { width: 33px; height: 33px; margin-left: 0; } /* 44px thu còn 75% */
   .nav-menu-bar { width: 263px; } /* menu thả dọc: không luồn dưới cục tròn */
   .nav-ball-star { width: 19px; height: 19px; } /* 25px thu còn 75% */
@@ -1455,7 +1466,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .about { padding-bottom: 40px; }
   .awards { padding-bottom: 40px; }
   .press-card { padding: 28px; }
-  .press-title { font-size: var(--fs-h3); }
+  /* 24px: tiêu đề dài nhất (bài RMIT 25 năm) vẫn cách hàng tên báo
+     ~36px trên thẻ 335x340; 26px trở lên thì gần chạm. */
+  .press-title { font-size: 24px; line-height: 1.18; }
 }
 
 @media (prefers-reduced-motion: reduce) {
