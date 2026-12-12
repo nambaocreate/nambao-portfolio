@@ -351,8 +351,18 @@
       if (navWrap) {
         var open = navWrap.classList.toggle("is-menu-open");
         navBall.setAttribute("aria-expanded", open ? "true" : "false");
+        // Bấm lần 2 thì menu thu về ngay. Trên điện thoại trình duyệt
+        // giữ trạng thái :hover sau khi chạm, nên nếu chỉ gỡ ghim thì
+        // menu vẫn mở theo :hover. is-menu-closed tắt luật :hover cho
+        // tới khi con trỏ/ngón tay rời vùng menu.
+        navWrap.classList.toggle("is-menu-closed", !open);
       }
     });
+    if (navWrap) {
+      navWrap.addEventListener("mouseleave", function () {
+        navWrap.classList.remove("is-menu-closed");
+      });
+    }
   }
 
   // Bấm một mục menu (Work / About / Playground) thì đóng card

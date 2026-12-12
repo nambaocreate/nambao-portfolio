@@ -413,7 +413,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   transition: visibility 0s .4s;
 }
 
-.nav-menu-wrap:hover .nav-menu,
+.nav-menu-wrap:not(.is-menu-closed):hover .nav-menu,
 .nav-menu-wrap.is-menu-open .nav-menu {
   visibility: visible;
   transition: visibility 0s;
@@ -443,13 +443,13 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   transform: translateY(0);
   transition: transform 0.3s var(--ease-out) 0.35s;
 }
-.nav-menu-wrap:hover .nav-menu-label,
+.nav-menu-wrap:not(.is-menu-closed):hover .nav-menu-label,
 .nav-menu-wrap.is-menu-open .nav-menu-label {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.15s ease, visibility 0s 0.15s;
 }
-.nav-menu-wrap:hover .nav-menu-label-inner,
+.nav-menu-wrap:not(.is-menu-closed):hover .nav-menu-label-inner,
 .nav-menu-wrap.is-menu-open .nav-menu-label-inner {
   transform: translateY(110%);
   transition: transform 0s;
@@ -467,7 +467,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   will-change: transform;
 }
 
-.nav-menu-wrap:hover .nav-menu > li,
+.nav-menu-wrap:not(.is-menu-closed):hover .nav-menu > li,
 .nav-menu-wrap.is-menu-open .nav-menu > li {
   transform: none;
   transition: transform .7s cubic-bezier(.22, 1, .36, 1.04);
@@ -590,7 +590,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
 .nav-ball-rot { display: flex; animation: nav-ball-spin 20s linear infinite; }
 
 /* Cục cam co lại một nhịp lúc nhả tờ giấy menu ra. */
-.nav-menu-wrap:hover .nav-ball,
+.nav-menu-wrap:not(.is-menu-closed):hover .nav-ball,
 .nav-menu-wrap.is-menu-open .nav-ball { animation: nav-ball-gulp .55s cubic-bezier(.3, .7, .4, 1); }
 @keyframes nav-ball-gulp { 0% { transform: scale(1); } 30% { transform: scale(.88, .94); } 65% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
@@ -1443,7 +1443,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   }
   .nav-menu > li,
   .nav-menu > li:first-child { transform-origin: 100% 0; transform: translateY(-44px) scaleY(.5) rotate(2deg); }
-  .nav-menu-wrap:hover .nav-menu,
+  .nav-menu-wrap:not(.is-menu-closed):hover .nav-menu,
   .nav-menu-wrap.is-menu-open .nav-menu {
     transform: scale(.9);
   }
@@ -1466,9 +1466,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .about { padding-bottom: 40px; }
   .awards { padding-bottom: 40px; }
   .press-card { padding: 28px; }
-  /* 24px: tiêu đề dài nhất (bài RMIT 25 năm) vẫn cách hàng tên báo
-     ~36px trên thẻ 335x340; 26px trở lên thì gần chạm. */
-  .press-title { font-size: 24px; line-height: 1.18; }
+  /* 22px: thẻ mobile cao 300px, tiêu đề dài nhất (bài RMIT 25 năm) còn
+     cách hàng tên báo ~19px; 24px thì chỉ còn 2px. */
+  .press-title { font-size: 22px; line-height: 1.18; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1484,7 +1484,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .nav-ball-star.is-spinning { animation: none; }
   .nav-menu,
   .nav-menu > li { transition: none !important; } /* menu hiện ngay, không chạy motion rút giấy */
-  .nav-menu-wrap:hover .nav-ball { animation: none; }
+  .nav-menu-wrap:not(.is-menu-closed):hover .nav-ball { animation: none; }
   .cursor { display: none; }
   /* Tắt ghim, trượt đè và vòng xoay: vòng đứng yên ở trạng
      thái tĩnh, các section xếp chồng bình thường. */
