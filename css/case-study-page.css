@@ -128,7 +128,7 @@ html.js .cs-page [data-reveal="img"] { clip-path: inset(100% 0 0 0); transition:
 html.js .cs-page [data-reveal="img"] img { transform: scale(1.15); transition: transform 1.8s var(--cs-ease); }
 html.js .cs-page [data-reveal="img"].in { clip-path: inset(0 0 0 0); }
 html.js .cs-page [data-reveal="img"].in img { transform: none; }
-html.js .cs-page .card:hover [data-reveal="img"].in img { transform: scale(1.04); }
+html.js .cs-page .card:hover [data-reveal="img"].in img, html.js .cs-page .card[data-reveal="img"].in:hover img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) {
 html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
 }
