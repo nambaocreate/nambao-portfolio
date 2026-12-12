@@ -302,7 +302,8 @@
        tỉ lệ gốc vw * hh/hw. Hero thường (TH28, height auto) thì
        đích vẫn là tỉ lệ gốc. Overlay và hero đều object-fit cover
        nên crop trùng nhau, chuyển trang không nhảy. */
-    var targetH = p.heroFull ? Math.min(vh, hh) : vw * hh / hw; // không làm tròn: hero height:auto ra số lẻ
+    /* ≤800px hero full (EGG:01) về height:auto (egg-01.css), nên đích theo tỉ lệ ảnh */
+    var targetH = (p.heroFull && vw > 800) ? Math.min(vh, hh) : vw * hh / hw; // không làm tròn: hero height:auto ra số lẻ
     var target = { x: 0, y: 0, w: vw, h: targetH };
     var heroSrc = (p.hero && p.hero.src) || p.image;
 

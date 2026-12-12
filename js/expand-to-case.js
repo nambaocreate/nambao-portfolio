@@ -20,7 +20,8 @@ export function expandToCase(opts) {
   const hw = opts.heroW || 1920;
   const hh = opts.heroH || 1080;
   // Không làm tròn: hero height:auto ra số lẻ (vd 543.46), lệch 1px cũng thấy.
-  const targetH = opts.heroFull ? Math.min(vh, hh) : vw * hh / hw;
+  // ≤800px hero full (EGG:01) về height:auto (egg-01.css), nên đích theo tỉ lệ ảnh
+  const targetH = (opts.heroFull && vw > 800) ? Math.min(vh, hh) : vw * hh / hw;
 
   const overlay = document.createElement("div");
   overlay.className = "wn-expand";
