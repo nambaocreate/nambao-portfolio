@@ -213,6 +213,27 @@
 .wn-toc-item.is-active { color: var(--ink); cursor: default; }
 .wn-toc-item.is-active .wn-toc-line { transform: none; }
 
+/* Masked line reveal luc moi vao trang, hoc dung Expertise trang chu:
+   moi dong truot len trong khe che 1.1s cubic-bezier(.19,1,.22,1),
+   cho 0.2s roi cach nhau 80ms. Chi chay lan render dau (js/work-new.js
+   gan .is-entering), doi Independent/Agency khong chay lai. Padding
+   duoi bu margin am de descender khong bi xen; xong animation JS go
+   .is-entering, khe che mo ra han. */
+.wn-toc.is-entering li {
+  overflow: hidden;
+  padding-bottom: .12em;
+  margin-bottom: -.12em;
+}
+.wn-toc.is-entering .wn-toc-item {
+  transform: translateY(105%);
+  animation: wn-toc-line-in 1.1s cubic-bezier(.19, 1, .22, 1) both;
+  animation-delay: calc(0.2s + var(--i, 0) * 80ms);
+}
+@keyframes wn-toc-line-in {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
 /* ---------- Số thứ tự, tên dự án, tag (đáy cột trái) ---------- */
 .wn-info {
   margin-top: auto;
@@ -236,6 +257,15 @@
   line-height: 1.2;
   letter-spacing: -0.03em;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  /* Chừa chỗ descender cho masked reveal lúc vào trang (js/work-new.js
+     trượt .wn-title-inner lên trong khung này), margin âm bù lại. */
+  padding-bottom: .12em;
+  margin-bottom: -.12em;
+}
+.wn-title-inner {
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -361,12 +391,25 @@
 .wn-cards.no-hover .wn-media-hint { opacity: 0 !important; }
 
 /* ---------- Vào trang ---------- */
-.js .wn-viewer {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.7s ease, transform 0.7s var(--ease-out);
+/* Viewer chỉ giữ ẩn tới khung hình đầu (tránh nháy bố cục chưa đo),
+   không fade chung nữa: từng element có reveal riêng trong
+   js/work-new.js (logo, MENU, bộ chuyển nhóm, mục lục, thông tin,
+   chồng thẻ), chạy một lần khoảng 1,8 giây. Chữ MENU do js/main.js
+   tạo sau nên dùng CSS animation ở đây, chỉ trượt, không giữ opacity
+   để hover mở menu vẫn ẩn được như cũ. */
+.js .wn-viewer { opacity: 0; }
+.js .wn-viewer.is-ready { opacity: 1; }
+.work-new-page .nav-menu-label {
+  animation: wn-menu-label-in 0.8s cubic-bezier(.19, 1, .22, 1) 0.3s backwards;
 }
-.js .wn-viewer.is-ready { opacity: 1; transform: none; }
+/* Trong lúc entrance chạy bằng GSAP thì tắt transition CSS trên cùng
+   thuộc tính transform, tránh hai lớp motion chồng nhau gây ì. */
+.wn-viewer.is-entering .nav-logo-svg,
+.wn-cards.is-entering .wn-card-inner img { transition: none; }
+@keyframes wn-menu-label-in {
+  from { opacity: 0; transform: translateY(calc(-50% + 14px)); }
+  to { opacity: 1; transform: translateY(-50%); }
+}
 
 /* ---------- Màn hẹp (≤ 900px) ----------
    Trang cuộn dọc bình thường: nút Independent / Agency, chồng ảnh,
@@ -381,6 +424,18 @@
     padding: 24px 20px 48px;
   }
 
+  /* Nav cố định trên cùng khi cuộn (như trang chủ): trước đây nav nằm
+     trong luồng trang nên lướt xuống là mất. Bỏ ra khỏi luồng nên
+     .wn-main cộng thêm 33px (cao nav) để mọi thứ giữ nguyên chỗ. */
+  .wn-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 24px 20px 0;
+  }
+
   /* Thứ tự (feedback 12/2026): Independent / Agency, mục lục, ảnh,
      tên dự án. Chữ và khoảng cách thu gọn để trên điện thoại thấy được
      tên dự án mà không phải cuộn. */
@@ -388,8 +443,9 @@
     display: flex;
     flex-direction: column;
     /* 56px: nút Independent / Agency nằm dưới menu thả xuống của nav
-       (menu mở cao tới ~92px), không còn bị đè. */
-    padding-top: 56px;
+       (menu mở cao tới ~92px), không còn bị đè. +33px chỗ của nav
+       (nav giờ position: fixed, không chiếm chỗ trong luồng). */
+    padding-top: 89px;
   }
 
   .wn-left { display: contents; }
@@ -423,5 +479,7 @@
   .wn-card-inner img,
   .wn-toc-line,
   .js .wn-viewer { transition: none; transform: none; }
+  .wn-toc.is-entering .wn-toc-item { animation: none; transform: none; }
+  .work-new-page .nav-menu-label { animation: none; }
   .js .wn-viewer { opacity: 1; }
 }

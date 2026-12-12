@@ -128,7 +128,7 @@ html.js .cs-page [data-reveal="img"] { clip-path: inset(100% 0 0 0); transition:
 html.js .cs-page [data-reveal="img"] img { transform: scale(1.15); transition: transform 1.8s var(--cs-ease); }
 html.js .cs-page [data-reveal="img"].in { clip-path: inset(0 0 0 0); }
 html.js .cs-page [data-reveal="img"].in img { transform: none; }
-html.js .cs-page .card:hover [data-reveal="img"].in img { transform: scale(1.04); }
+html.js .cs-page .card:hover [data-reveal="img"].in img, html.js .cs-page .card[data-reveal="img"].in:hover img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) {
 html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
 }
@@ -154,6 +154,14 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .credits-list p + p { margin-top: 0.35em; }
 
 /* Link "View all projects" (Vore): cùng bậc label như các link khác. */
+/* EGG:01 (ảnh hero gần vuông): hero cover full màn như bản gốc. Hiệu
+   ứng mở rộng từ /work dùng heroFull (js/work-new.js) khớp khung này.
+   ≤800px vẫn height:auto như mọi trang. */
+@media (min-width: 801px) {
+  .cs-page--hero-full .hero img { height: 100vh; max-height: 1860px; object-fit: cover; }
+}
+/* Nhãn "Other Projects" bên trái, "View all projects" dạt sang lề phải, cùng hàng. */
+.cs-page .others__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .cs-page .others__all { font-size: var(--fs-label); font-weight: 500; color: inherit; text-underline-offset: 3px; }
 
 /* Vore: reel dọc 9:16 trên Vimeo, và GIF menu đã đổi sang MP4 lặp. */

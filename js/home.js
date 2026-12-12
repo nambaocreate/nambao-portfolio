@@ -5,9 +5,10 @@
       cùng một từ) thì không lật. Mặt đen có logo chỉ có lúc đầu.
    2) Expertise: một thẻ "đang mở" cho cả hàng, đổi bằng JS để chuyển
       từ thẻ này sang thẻ kia liền mạch (thẻ cũ thu lại cùng lúc thẻ mới
-      nở ra, đi qua khe giữa 2 thẻ không bị đóng/mở giật). Rời cả hàng
-      thì mọi thẻ cùng trở về bằng nhau. Bề rộng chạy bằng flex-grow
-      (số, nội suy mượt) thay vì đổi flex-basis. */
+      nở ra). Desktop (có chuột): hover. Cảm ứng: chỉ cuộn để reveal,
+      không click: mobile thẻ gần giữa màn hình thì mở, tablet ngang
+      tiến trình cuộn của hàng chọn thẻ theo thứ tự. Bề rộng chạy bằng flex-grow (số, nội suy mượt)
+      thay vì đổi flex-basis. */
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -87,20 +88,31 @@
   var awRows = Array.prototype.slice.call(document.querySelectorAll(".aw-row"));
   if (awRows.length) {
     var awMq = window.matchMedia("(max-width: 900px)");
-    var awTick = false, awCur = null;
+    var awTick = false, awCur = null, awGeom = [];
+    // Cache tam va chieu cao tung hang theo toa do trang, do lai khi
+    // doi kich thuoc, tai xong trang va font. Vong cuon chi lam phep
+    // tinh voi scrollY, khong doc layout moi frame (may yeu de giat).
+    function docTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function awMeasure() {
+      awGeom = awRows.map(function (r) {
+        return { c: docTop(r) + r.offsetHeight / 2, h: r.offsetHeight };
+      });
+    }
     function awPick() {
       awTick = false;
       var best = null;
       if (awMq.matches) {
-        var mid = window.innerHeight / 2, bestD = Infinity;
-        awRows.forEach(function (r) {
-          var b = r.getBoundingClientRect();
-          if (b.bottom < 0 || b.top > window.innerHeight) return;
-          var d = Math.abs(b.top + b.height / 2 - mid);
-          if (d < bestD) { bestD = d; best = r; }
+        var mid = window.scrollY + window.innerHeight / 2, bestD = Infinity, bestH = 0;
+        awGeom.forEach(function (g, i) {
+          var d = Math.abs(g.c - mid);
+          if (d < bestD) { bestD = d; best = awRows[i]; bestH = g.h; }
         });
         // Chỉ tô khi tâm hàng đủ gần giữa màn (trong một chiều cao hàng).
-        if (best && bestD > best.offsetHeight) best = null;
+        if (best && bestD > bestH) best = null;
       }
       if (best === awCur) return;
       if (awCur) awCur.classList.remove("is-center");
@@ -108,8 +120,12 @@
       awCur = best;
     }
     function awOnScroll() { if (!awTick) { awTick = true; requestAnimationFrame(awPick); } }
+    function awRemeasure() { awMeasure(); awOnScroll(); }
     window.addEventListener("scroll", awOnScroll, { passive: true });
-    window.addEventListener("resize", awOnScroll);
+    window.addEventListener("resize", awRemeasure);
+    window.addEventListener("load", awRemeasure);
+    if (document.fonts) document.fonts.ready.then(awRemeasure);
+    awMeasure();
     awPick();
   }
 
@@ -161,6 +177,7 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(splitAll);
     var lastW = window.innerWidth, splitT;
     window.addEventListener("resize", function () {
+      if (window.innerWidth === lastW) return;
       measure();
       clearTimeout(splitT);
       splitT = setTimeout(function () {
@@ -173,6 +190,51 @@
       row.classList.toggle("has-active", !!c);
     }
 
+    // Khong click, khong hover: chi cuon de reveal.
+    // Mobile the xep doc: the nao gan giua man hinh nhat thi mo, mo som
+    // ngay khi the vao toi khoang 80% chieu cao man hinh nhu ban truoc.
+    // Desktop 4 the cung mot hang ngang nen khong co the gan giua hon
+    // the nao: tien trinh cuon cua hang qua man hinh chon the theo thu
+    // tu 1 toi 4, cuon nguoc len thi chay nguoc lai. Tam hang di tu
+    // 85% xuong 15% chieu cao man hinh thi di het 4 the.
+    var mq = window.matchMedia("(max-width: 900px)");
+    var ticking = false, centers = [], rowCenter = 0, rowBottom = 0;
+    // Cache tam the va tam hang theo toa do trang nhu Awards: vong
+    // cuon chi tinh voi scrollY, khong doc layout moi frame.
+    function docTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function measureCenters() {
+      centers = cards.map(function (c) { return docTop(c) + c.offsetHeight / 2; });
+      rowCenter = docTop(row) + row.offsetHeight / 2;
+      rowBottom = docTop(row) + row.offsetHeight;
+    }
+    function pickByScroll() {
+      ticking = false;
+      var vh = window.innerHeight, best = null;
+      if (mq.matches) {
+        var mid = window.scrollY + vh / 2, bestD = Infinity;
+        centers.forEach(function (c, i) {
+          var d = Math.abs(c - mid);
+          if (d < bestD) { bestD = d; best = cards[i]; }
+        });
+        if (best && bestD > vh * 0.5) best = null;
+      } else {
+        var r = (rowCenter - window.scrollY) / vh;
+        if (r <= 0.85 && rowBottom > window.scrollY) {
+          var idx = Math.floor((0.85 - r) / 0.7 * cards.length);
+          if (idx < 0) idx = 0;
+          if (idx > cards.length - 1) idx = cards.length - 1;
+          best = cards[idx];
+        }
+      }
+      if (!best || !best.classList.contains("is-active")) setActive(best);
+    }
+    // Máy có chuột (desktop): giữ hover như cũ, rê vào thẻ nào mở thẻ đó,
+    // rời cả hàng thì mọi thẻ về bằng nhau. Cuộn-để-mở ở trên chỉ chạy
+    // trên cảm ứng (mobile / tablet), không đụng tới desktop.
     var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (fine) {
       cards.forEach(function (c) {
@@ -181,32 +243,15 @@
       });
       row.addEventListener("pointerleave", function () { setActive(null); });
       row.addEventListener("focusout", function (e) { if (!row.contains(e.relatedTarget)) setActive(null); });
-    } else {
-      // Cảm ứng: không có hover, nên thẻ nằm giữa màn hình khi cuộn sẽ mở
-      // (ảnh trượt ra như hover desktop). Chạm vẫn mở thẻ đó ngay.
-      var mq = window.matchMedia("(max-width: 900px)");
-      var ticking = false;
-      function pickCenter() {
-        ticking = false;
-        if (!mq.matches) return;
-        var mid = window.innerHeight / 2, best = null, bestD = Infinity;
-        cards.forEach(function (c) {
-          var r = c.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight) return;
-          var d = Math.abs(r.top + r.height / 2 - mid);
-          if (d < bestD) { bestD = d; best = c; }
-        });
-        // Chỉ mở khi tâm thẻ đủ gần giữa màn hình (trong nửa chiều cao thẻ).
-        if (best && bestD > best.offsetHeight * 0.6) best = null;
-        if (!best || !best.classList.contains("is-active")) setActive(best);
-      }
-      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickCenter); } }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      pickCenter();
-      cards.forEach(function (c) {
-        c.addEventListener("click", function () { setActive(c.classList.contains("is-active") && !mq.matches ? null : c); });
-      });
+      return;
     }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pickByScroll); } }
+    function remeasure() { measureCenters(); onScroll(); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("load", remeasure);
+    if (document.fonts) document.fonts.ready.then(remeasure);
+    measureCenters();
+    pickByScroll();
   }
 })();

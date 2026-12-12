@@ -160,18 +160,40 @@
       media.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--open"); });
     });
 
-    // Mục Playground trong nav chưa có trang thật: hover vào thì
-    // đĩa hiện chữ "coming soon", đúng motif đĩa ở trang Work
-    // (đĩa đen 140px, chữ 8px, theo chuột). Chỉ Playground mới
-    // có, Work / About / Contact không có. Đĩa có
-    // pointer-events: none nên không cản việc bấm Playground,
-    // và chỉ thêm class cho con trỏ nên không động tới hiệu
-    // ứng roll chữ của mục này.
-    document.querySelectorAll(".nav-pill--playground").forEach(function (link) {
+    // Mục Playground ở nav và footer chưa có trang thật: hover
+    // vào thì đĩa hiện chữ "coming soon", đúng motif đĩa ở
+    // trang Work (đĩa đen 140px, chữ 8px, theo chuột). Chỉ
+    // Playground mới có, Work / About / Contact không có.
+    // Bấm vào Playground không đi đâu cả, đoạn chặn click ở
+    // ngay dưới khối con trỏ này.
+    // Hang Awards co link: dia mui ten cheo mo tab moi nhu Agency Works.
+    document.querySelectorAll("a.aw-card").forEach(function (row) {
+      row.addEventListener("mouseenter", function () { cursor.classList.add("cursor--newtab"); });
+      row.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--newtab"); });
+    });
+
+    document.querySelectorAll('.nav-pill--playground, .footer-links a[href="/playground"]').forEach(function (link) {
       link.addEventListener("mouseenter", function () { cursor.classList.add("cursor--soon"); });
       link.addEventListener("mouseleave", function () { cursor.classList.remove("cursor--soon"); });
     });
+
+    // Phần tử có data-cursor="x" thì đĩa hiện nhãn x (vd. "home"
+    // ở link Back to home trang 404). Cần span data-cursor-label="x"
+    // trong .cursor và rule .cursor--x trong CSS.
+    document.querySelectorAll("[data-cursor]").forEach(function (el) {
+      var cls = "cursor--" + el.getAttribute("data-cursor");
+      el.addEventListener("mouseenter", function () { cursor.classList.add(cls); });
+      el.addEventListener("mouseleave", function () { cursor.classList.remove(cls); });
+    });
   }
+
+  // Playground chưa có trang thật nên chưa bấm vào được, ở cả
+  // nav lẫn footer. Khi nào thiết kế xong trang Playground
+  // thì bỏ đoạn này và đĩa "coming soon" ở trên.
+  document.querySelectorAll('.nav-pill--playground, .footer-links a[href="/playground"]').forEach(function (link) {
+    link.setAttribute("aria-disabled", "true");
+    link.addEventListener("click", function (e) { e.preventDefault(); });
+  });
 
   /* ---------- 4. Press chồng ngang từng card khi ghim ---------- */
   var pressWrap = document.querySelector(".press-wrap");
@@ -180,6 +202,7 @@
   var pressCards = pressRow ? Array.from(pressRow.querySelectorAll(".press-card")) : [];
   var pressGeom = null; // { thresholds[], maxT }
   var pressTicking = false;
+  var pressCleared = false;
 
   // Đo hình học một lần (và mỗi lần đổi kích thước), không đo
   // trong từng khung cuộn để tránh layout thrashing.
@@ -213,9 +236,15 @@
     pressTicking = false;
     if (!pressWrap || !pressRow || !pressCards.length) return;
     if (reduceMotion || window.innerWidth <= 900) {
-      pressCards.forEach(function (card) { card.style.transform = ""; });
+      // Mobile khong chay hieu ung nay: chi xoa transform mot lan,
+      // khong ghi style moi frame cuon (gay paint thua tren may yeu).
+      if (!pressCleared) {
+        pressCleared = true;
+        pressCards.forEach(function (card) { card.style.transform = ""; });
+      }
       return;
     }
+    pressCleared = false;
     if (!pressGeom) measurePress();
     if (!pressGeom) return;
     // Tiến độ đo qua wrapper ngoài (cao 300vh): 0 khi wrapper
@@ -419,6 +448,27 @@
 
   // Nghiêng card theo chuột, giống card trang Work
   // (perspective 900, tối đa 10 độ, về lại mượt khi rời chuột).
+  /* Hero sticky nam sau main suot trang: cuon qua khoi hero thi an
+     han khoi nay de Safari iOS khong phai composite lop 3D toan man
+     hinh moi frame cuon o cac muc duoi (Awards, Press). Layout giu
+     nguyen vi chi doi visibility. */
+  var heroEl = document.querySelector(".hero");
+  if (heroEl) {
+    var heroTicking = false, heroHidden = false;
+    var updateHeroLayer = function () {
+      heroTicking = false;
+      var hide = window.scrollY > window.innerHeight * 1.2;
+      if (hide !== heroHidden) {
+        heroHidden = hide;
+        heroEl.style.visibility = hide ? "hidden" : "";
+      }
+    };
+    window.addEventListener("scroll", function () {
+      if (!heroTicking) { heroTicking = true; requestAnimationFrame(updateHeroLayer); }
+    }, { passive: true });
+    updateHeroLayer();
+  }
+
   /* ---------- Hero "Scroll down": ẩn lúc đầu, hiện sau 5s; cuộn
      xuống thì fade mất, cuộn về đầu trang (sau 5s) thì hiện lại. ---------- */
   var heroScroll = document.querySelector(".hero-scroll");
@@ -475,6 +525,30 @@
     if (defs) defs.remove();
     glow.querySelectorAll("[mask]").forEach(function (n) { n.removeAttribute("mask"); });
     footerLogo.appendChild(glow);
+
+    // Chi cho hover khi logo da ve xong: logo co hieu ung ve (.footer-draw)
+    // thi doi toi khi net cuoi cung ve xong (delay + thoi gian dai nhat cua
+    // cac .fl-stroke) moi them .is-drawn; CSS chi bat vet cam khi co class.
+    if (!footerLogo.classList.contains("footer-draw")) {
+      footerLogo.classList.add("is-drawn");
+    } else {
+      var secs = function (v) { return v.split(",").map(function (x) { x = x.trim(); return x.slice(-2) === "ms" ? parseFloat(x) / 1000 : parseFloat(x); }); };
+      var armDrawn = function () {
+        var end = 0;
+        footerSvg.querySelectorAll(".fl-stroke").forEach(function (st) {
+          var cs = getComputedStyle(st), d = secs(cs.transitionDelay), t = secs(cs.transitionDuration);
+          t.forEach(function (dur, i) { end = Math.max(end, (d[i % d.length] || 0) + dur); });
+        });
+        setTimeout(function () { footerLogo.classList.add("is-drawn"); }, end * 1000);
+      };
+      if (footerLogo.classList.contains("is-visible")) armDrawn();
+      else {
+        var drawObs = new MutationObserver(function () {
+          if (footerLogo.classList.contains("is-visible")) { drawObs.disconnect(); armDrawn(); }
+        });
+        drawObs.observe(footerLogo, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
     ["pointermove", "pointerenter"].forEach(function (ev) { footerLogo.addEventListener(ev, function (e) {
       var r = footerLogo.getBoundingClientRect();
       footerLogo.style.setProperty("--mx", (e.clientX - r.left) + "px");

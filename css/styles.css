@@ -368,7 +368,7 @@ ul { list-style: none; }
    khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
    "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
-.nav-logo { display: block; height: 1em; overflow: hidden; }
+.nav-logo { display: block; height: 1em; clip-path: inset(0 -24px 0 -24px); margin-top: 2px; }
 .nav-logo-svg { transition: transform 0.4s cubic-bezier(.65,0,.35,1); }
 body.footer-inview .nav-logo { pointer-events: none; }
 body.footer-inview .nav-logo-svg { transform: translateY(100%); }
@@ -401,7 +401,8 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
    tròn bị che), không nghiêng, không lệch tâm; 2 mảnh CONTACT và
    thanh xám dùng chung một transform, cùng nhịp, nên không bao
    giờ tách rời hay lộ khe. Đóng thì dải bị kéo ngược vào tâm. */
-.nav-menu {
+.nav-menu { /* nav align desktop */
+  transform: translateY(1px);
   position: relative;
   z-index: 1;
   display: flex;
@@ -426,7 +427,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   position: absolute;
   z-index: 0;
   right: 52px;
-  top: 50%;
+  top: calc(50% + 1px);
   transform: translateY(-50%);
   font-size: var(--fs-label);
   font-weight: 600;
@@ -1226,7 +1227,8 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Trang project: logo la path outline truc tiep, khong co .fl-ink */
 .footer-logo-svg.footer-logo-glow .fl-letter path { fill: #8c3800; }
 @media (hover: hover) and (pointer: fine) {
-  .footer-logo:hover .footer-logo-glow { opacity: 1; }
+  /* Chi khi logo da ve xong (.is-drawn, js/main.js). */
+  .footer-logo.is-drawn:hover .footer-logo-glow { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-logo-glow { display: none; }
@@ -1325,7 +1327,18 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Đĩa "Coming Soon": cùng cỡ 120px với đĩa Open/Read/View cho
    consistent; chữ 8px vẫn vừa trong đĩa 120px. */
 .cursor--soon { width: 120px; height: 120px; }
+/* Cursor mui ten mo tab moi cua Agency Works, dung cho hang Awards co link. */
+.cursor.cursor--newtab { width: 88px; height: 88px; }
+.cursor--newtab [data-cursor-label="newtab"] { opacity: 1; }
+.cursor [data-cursor-label="newtab"] { display: flex; }
 .cursor--soon [data-cursor-label="soon"] { opacity: 1; font-size: var(--fs-micro); }
+
+/* Đĩa "Home": link về trang chủ ở trang 404 (data-cursor="home"). */
+.cursor--home { width: 120px; height: 120px; }
+.cursor--home [data-cursor-label="home"] { opacity: 1; }
+/* Đĩa "All work": link View all projects ở cuối trang dự án. */
+.cursor--allwork { width: 120px; height: 120px; }
+.cursor--allwork [data-cursor-label="allwork"] { opacity: 1; }
 
 @media (hover: none) {
   .cursor { display: none; }
