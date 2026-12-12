@@ -1335,6 +1335,9 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 /* Đĩa "Home": link về trang chủ ở trang 404 (data-cursor="home"). */
 .cursor--home { width: 120px; height: 120px; }
 .cursor--home [data-cursor-label="home"] { opacity: 1; }
+/* Đĩa "All work": link View all projects ở cuối trang dự án. */
+.cursor--allwork { width: 120px; height: 120px; }
+.cursor--allwork [data-cursor-label="allwork"] { opacity: 1; }
 
 @media (hover: none) {
   .cursor { display: none; }
