@@ -420,13 +420,24 @@
       { y: 0, opacity: 1, duration: 0.4, ease: "power3.out", stagger: 0.04, clearProps: "transform,opacity" }, inAt + 0.02);
   }
 
+  // Masked line reveal chi chay lan dau vao trang; cac lan render sau
+  // (doi Independent/Agency) hien thang, giu motion doi nhom cu.
+  var tocEntered = false;
   function renderToc() {
+    var entering = !tocEntered && !reduceMotion;
+    tocEntered = true;
+    tocEl.classList.toggle("is-entering", entering);
     tocEl.innerHTML = list.map(function (p, i) {
-      return '<li><button type="button" class="wn-toc-item" data-index="' + i + '">' +
+      return '<li><button type="button" class="wn-toc-item" data-index="' + i + '" style="--i:' + i + '">' +
         '<span class="wn-toc-num">' + pad(i + 1) + "</span>" +
         '<span class="wn-toc-line">' + p.tagline + "</span></button></li>";
     }).join("");
     markActive();
+    if (entering) {
+      // 0.2s cho + (n-1)*80ms stagger + 1.1s chay, xong go khe che.
+      setTimeout(function () { tocEl.classList.remove("is-entering"); },
+        200 + (list.length - 1) * 80 + 1100 + 50);
+    }
   }
 
   function markActive() {

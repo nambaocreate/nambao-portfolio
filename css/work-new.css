@@ -213,6 +213,27 @@
 .wn-toc-item.is-active { color: var(--ink); cursor: default; }
 .wn-toc-item.is-active .wn-toc-line { transform: none; }
 
+/* Masked line reveal luc moi vao trang, hoc dung Expertise trang chu:
+   moi dong truot len trong khe che 1.1s cubic-bezier(.19,1,.22,1),
+   cho 0.2s roi cach nhau 80ms. Chi chay lan render dau (js/work-new.js
+   gan .is-entering), doi Independent/Agency khong chay lai. Padding
+   duoi bu margin am de descender khong bi xen; xong animation JS go
+   .is-entering, khe che mo ra han. */
+.wn-toc.is-entering li {
+  overflow: hidden;
+  padding-bottom: .12em;
+  margin-bottom: -.12em;
+}
+.wn-toc.is-entering .wn-toc-item {
+  transform: translateY(105%);
+  animation: wn-toc-line-in 1.1s cubic-bezier(.19, 1, .22, 1) both;
+  animation-delay: calc(0.2s + var(--i, 0) * 80ms);
+}
+@keyframes wn-toc-line-in {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
 /* ---------- Số thứ tự, tên dự án, tag (đáy cột trái) ---------- */
 .wn-info {
   margin-top: auto;
@@ -423,5 +444,6 @@
   .wn-card-inner img,
   .wn-toc-line,
   .js .wn-viewer { transition: none; transform: none; }
+  .wn-toc.is-entering .wn-toc-item { animation: none; transform: none; }
   .js .wn-viewer { opacity: 1; }
 }
