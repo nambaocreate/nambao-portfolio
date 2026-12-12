@@ -387,14 +387,16 @@
   .wn-main {
     display: flex;
     flex-direction: column;
-    padding-top: 24px;
+    /* 56px: nút Independent / Agency nằm dưới menu thả xuống của nav
+       (menu mở cao tới ~92px), không còn bị đè. */
+    padding-top: 56px;
   }
 
   .wn-left { display: contents; }
   .wn-switch { order: 1; gap: 24px; padding: 0 0 10px 0; }
   .wn-switch-btn { font-size: var(--fs-small); gap: 4px; }
   .wn-switch-num { font-size: 10px; margin-top: 1px; }
-  .wn-toc { order: 2; margin-top: 32px; gap: 6px; } /* cách nút Independent / Agency */
+  .wn-toc { order: 2; margin-top: 24px; gap: 6px; } /* cách nút Independent / Agency */
   .wn-toc-item { font-size: 12px; gap: 12px; }
   .wn-stack { order: 3; padding-top: 40px; margin-top: 40px; } /* cách mục lục rõ ràng (hierarchy) */
   .wn-info { order: 4; margin-top: 0; padding-top: 16px; }

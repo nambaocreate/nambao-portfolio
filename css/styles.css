@@ -502,11 +502,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   justify-content: center;
   background: #cfeb15;
   color: #000;
-  /* Căn giữa optical: chữ toàn chữ hoa căn đúng tâm hình học vẫn trông
-     thấp (đã đo: tâm cap height trùng tâm thanh, Libre Franklin dùng
-     typo metrics nên mọi trình duyệt như nhau). Đệm dưới 2px để đẩy chữ
-     lên 1px cho mắt thấy giữa. */
-  padding-bottom: 2px;
+  padding-top: 0.04em; /* đẩy chữ xuống 0.02em: tâm chữ hoa = tâm mảnh (xem .nav-menu-bar .nav-pill) */
   -webkit-mask:
     radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
@@ -541,15 +537,20 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
 .nav-menu-bar .nav-pill {
   position: absolute;
   top: 50%;
-  /* -1px: căn giữa optical, giống .nav-pill--contact. */
-  transform: translateY(calc(-50% - 1px));
+  /* Canh giữa ô theo cả 2 chiều: left là TÂM ô (translateX -50%).
+     Dọc: chữ toàn chữ hoa, tâm cap height thấp hơn tâm khung dòng
+     0.02em với Libre Franklin (ascent .97, cap .76, descent .25,
+     line-height 1.21), nên dịch xuống 0.02em là tâm chữ trùng tâm thanh. */
+  transform: translate(-50%, calc(-50% + 0.02em));
   padding: 0;
   background: none;
 }
 
-.nav-menu-bar .nav-pill--work { left: 20px; }
-.nav-menu-bar .nav-pill--about { left: 89px; }
-.nav-menu-bar .nav-pill--playground { left: 159px; }
+/* Tâm từng ô: WORK 0..74, ABOUT 74..142 (vạch chia), PLAYGROUND từ
+   142 tới mép trái cục cam (thanh luồn dưới nửa cục tròn 40px: 256). */
+.nav-menu-bar .nav-pill--work { left: 37px; }
+.nav-menu-bar .nav-pill--about { left: 108px; }
+.nav-menu-bar .nav-pill--playground { left: 199px; }
 
 .nav-menu-divider {
   position: absolute;
@@ -1426,6 +1427,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   .nav-logo { transform: translateY(-0.077em); }
   .nav-ball { width: 33px; height: 33px; margin-left: 0; } /* 44px thu còn 75% */
   .nav-menu-bar { width: 263px; } /* menu thả dọc: không luồn dưới cục tròn */
+  .nav-menu-bar .nav-pill--playground { left: 202.5px; } /* tâm ô 142..263 */
   .nav-ball-star { width: 19px; height: 19px; } /* 25px thu còn 75% */
   /* Menu thả xuống dưới cục tròn thay vì xếp ngang (không đủ chỗ).
      Reveal dọc: mở dần từ trên (sát cục tròn) xuống dưới bằng
