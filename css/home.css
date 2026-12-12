@@ -274,6 +274,7 @@
   .aw-row:nth-child(5):hover .aw-card { background: var(--orange); }
   .aw-row:nth-child(6):hover .aw-card { background: var(--card-tan); }
   .aw-row:nth-child(7):hover .aw-card { background: var(--blue); }
+  .aw-row:nth-child(8):hover .aw-card { background: var(--green); }
   .aw-row:hover .aw-card {
     transform: translateX(33px);
     transition-duration: 0.28s;
@@ -363,6 +364,7 @@
   .aw-row:nth-child(5).is-center .aw-card { background: var(--orange); }
   .aw-row:nth-child(6).is-center .aw-card { background: var(--card-tan); }
   .aw-row:nth-child(7).is-center .aw-card { background: var(--blue); }
+  .aw-row:nth-child(8).is-center .aw-card { background: var(--green); }
   .aw-year { display: block; flex: 1 1 100%; font-size: var(--fs-label); margin-bottom: 4px; }
   .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: var(--fs-small); }
   .aw-name { flex: 1 1 auto; min-width: 0; }
