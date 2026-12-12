@@ -731,12 +731,25 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 .contact-label {
   font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: normal;
   text-transform: uppercase;
+  opacity: .5;
+}
+
+/* Email và chữ COPIED cùng một hàng: COPIED nằm bên phải email,
+   căn giữa theo chiều cao chữ hoa (cap height) của email, không
+   theo hộp dòng. margin-bottom giữ nguyên khoảng cách tới hàng logo
+   như khi COPIED còn nằm dưới email (cao 18px). */
+.contact-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  margin-top: 6px;
+  margin-bottom: 18px;
 }
 
 .contact-email {
-  margin-top: 6px;
   padding: 0;
   border: 0;
   background: none;
@@ -759,7 +772,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
   font-weight: 400;
   color: #0c6a28;
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateX(-6px);
   transition: opacity .25s ease, transform .25s ease;
 }
 
