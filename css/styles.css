@@ -368,7 +368,7 @@ ul { list-style: none; }
    khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
    "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
-.nav-logo { display: block; height: 1em; overflow: hidden; }
+.nav-logo { display: block; height: 1em; overflow: hidden; margin-top: 2px; }
 .nav-logo-svg { transition: transform 0.4s cubic-bezier(.65,0,.35,1); }
 body.footer-inview .nav-logo { pointer-events: none; }
 body.footer-inview .nav-logo-svg { transform: translateY(100%); }
