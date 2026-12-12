@@ -1416,8 +1416,18 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
      thành thẻ dọc trên điện thoại: cao = rộng x 521/813. */
   .contact-card-flip { height: auto; aspect-ratio: 813 / 521; }
   .contact-card--front,
-  .contact-card--back { padding: 32px 24px 0; }
-  .contact-email { font-size: var(--fs-h3); }
+  .contact-card--back { padding: 22px 20px 0; }
+  /* Thẻ mobile chỉ cao ~210px: nhãn nhỏ hẳn để email làm chủ, nhãn và
+     email sát nhau thành một cụm; email + COPIED vừa một hàng; logo mạng
+     xã hội 32px để cả cụm nằm gọn phía trên chữ "nambao" (top 66.72%). */
+  .contact-label { font-size: 10px; line-height: 1; }
+  .contact-mail { margin-top: 5px; margin-bottom: 0; column-gap: 10px; }
+  .contact-email { font-size: 20px; line-height: 1.15; letter-spacing: -0.01em; }
+  .contact-copied { font-size: 10px; height: 14px; gap: 4px; }
+  .contact-copied-tick { width: 9px; height: 9px; }
+  .contact-socials { gap: 8px; margin-top: 14px; }
+  .contact-socials a { width: 32px; height: 32px; border-radius: 7px; }
+  .contact-overlay .contact-socials img { width: 16px; height: 16px; }
   .about { padding-bottom: 40px; }
   .awards { padding-bottom: 40px; }
   .press-card { padding: 28px; }
