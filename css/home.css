@@ -301,6 +301,19 @@
   /* Như desktop: description ẩn khi thẻ chưa mở, trượt lên khi thẻ mở
      (dùng chung rule .exp-card.is-active .exp-desc ở trên). */
   .exp-desc-wrap { margin-top: 24px; }
+  /* Chữ không tự co giãn theo panel đang chạy: description rộng cố định
+     bằng đúng bề rộng nội dung panel lúc MỞ XONG (thẻ 100cqw, ảnh 40%,
+     panel phải = 40% - 10px, padding 2 x 20px). Chỉ trượt lên SAU khi
+     panel về đúng vị trí cuối (delay = --exp-dur); đóng thì ẩn ngay. */
+  .exp-card { container-type: inline-size; }
+  .exp-desc {
+    width: calc(60cqw + 10px - 40px);
+    max-width: none;
+    transition: transform 0.2s ease;
+  }
+  .exp-card.is-active .exp-desc {
+    transition: transform 0.5s var(--exp-ease) var(--exp-dur);
+  }
   /* Title giữ nguyên số dòng dù thẻ mở hay đóng: "Industrial Design"
      luôn 2 hàng (br.exp-br trong index.html), không ngắt dòng lại khi cuộn. */
   .exp-title { white-space: nowrap; }
