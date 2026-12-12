@@ -276,6 +276,9 @@
 }
 .press-card-blue { background: var(--blue); }
 
+/* Ngắt dòng title chỉ dùng ở mobile / tablet */
+.exp-br { display: none; }
+
 /* ---------------- Mobile / tablet ---------------- */
 @media (max-width: 900px) {
   .intro { grid-template-columns: 1fr; }
@@ -287,9 +290,13 @@
   .exp-card, .exp-card.is-active { flex: none; height: clamp(300px, 46vw, 380px); }
   .exp-card.is-active .exp-panel { right: calc(var(--imgw) - 10px); }
   .exp-img { transform: translateX(-60%); }
-  .exp-desc { transform: none; }
+  /* Như desktop: description ẩn khi thẻ chưa mở, trượt lên khi thẻ mở
+     (dùng chung rule .exp-card.is-active .exp-desc ở trên). */
   .exp-desc-wrap { margin-top: 24px; }
-  .exp-title { white-space: normal; }
+  /* Title giữ nguyên số dòng dù thẻ mở hay đóng: "Industrial Design"
+     luôn 2 hàng (br.exp-br trong index.html), không ngắt dòng lại khi cuộn. */
+  .exp-title { white-space: nowrap; }
+  .exp-br { display: inline; }
 
   .aw-row { height: auto; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.15); }
   /* Mobile: tên giải và kết quả (Winner/Nominated) cùng một hàng,
