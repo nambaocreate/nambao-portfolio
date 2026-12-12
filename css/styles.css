@@ -372,6 +372,12 @@ ul { list-style: none; }
 .nav-logo-svg { transition: transform 0.4s cubic-bezier(.65,0,.35,1); }
 body.footer-inview .nav-logo { pointer-events: none; }
 body.footer-inview .nav-logo-svg { transform: translateY(100%); }
+/* Mobile: cuộn xuống thì nav trượt lên khuất, cuộn lên thì hiện lại
+   (.nav--hidden do js/main.js bật, chỉ khi nav fixed và ≤ 900px). */
+@media (max-width: 900px) {
+  .nav { transition: transform 0.35s cubic-bezier(.65,0,.35,1); }
+  .nav.nav--hidden { transform: translateY(-120%); pointer-events: none; }
+}
 .nav-logo-svg {
   display: block;
   height: 1em;

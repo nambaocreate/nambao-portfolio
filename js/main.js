@@ -452,7 +452,9 @@
      han khoi nay de Safari iOS khong phai composite lop 3D toan man
      hinh moi frame cuon o cac muc duoi (Awards, Press). Layout giu
      nguyen vi chi doi visibility. */
-  var heroEl = document.querySelector(".hero");
+  // Chi hero trang chu: header trang du an cung co class "hero" (.cs-hero)
+  // va chua nav co dinh, an no thi mat luon nav khi cuon xuong.
+  var heroEl = document.querySelector(".hero:not(.cs-hero)");
   if (heroEl) {
     var heroTicking = false, heroHidden = false;
     var updateHeroLayer = function () {
@@ -589,6 +591,33 @@
     window.addEventListener("scroll", requestPin, { passive: true });
     window.addEventListener("resize", requestPin);
     pinOthers();
+  }
+
+  /* ---------- Mobile: cuon xuong an nav, cuon len hien lai ----------
+     Chi <= 900px va chi khi nav dang position: fixed (trang chu, Work).
+     Desktop giu nav luon hien (logo chi truot mat khi toi footer, xem
+     duoi). Khong an khi menu hoac Contact dang mo. */
+  var mobNav = document.querySelector(".nav");
+  var mobMq = window.matchMedia("(max-width: 900px)");
+  if (mobNav) {
+    var lastY = window.scrollY, navTick = false;
+    var updateNavHide = function () {
+      navTick = false;
+      var y = Math.max(window.scrollY, 0);
+      var hide = false;
+      if (mobMq.matches && getComputedStyle(mobNav).position === "fixed" &&
+          !document.body.classList.contains("contact-open") &&
+          !(navWrap && navWrap.classList.contains("is-menu-open"))) {
+        if (y > 60 && y > lastY + 4) hide = true;
+        else if (y < lastY - 4 || y <= 60) hide = false;
+        else hide = mobNav.classList.contains("nav--hidden");
+      }
+      mobNav.classList.toggle("nav--hidden", hide);
+      if (Math.abs(y - lastY) > 4) lastY = y;
+    };
+    window.addEventListener("scroll", function () {
+      if (!navTick) { navTick = true; requestAnimationFrame(updateNavHide); }
+    }, { passive: true });
   }
 
   /* ---------- Logo nav bien mat khi vao footer ---------- */
