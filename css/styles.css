@@ -379,8 +379,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   margin-left: calc(-1em * 120 / 2048);
 }
 
-.nav-menu-wrap { /* nav align desktop: ha 1px cho thang tam logo va nut tron */
-  transform: translateY(1px);
+.nav-menu-wrap {
   position: relative;
   display: flex;
   align-items: center;
@@ -402,7 +401,8 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
    tròn bị che), không nghiêng, không lệch tâm; 2 mảnh CONTACT và
    thanh xám dùng chung một transform, cùng nhịp, nên không bao
    giờ tách rời hay lộ khe. Đóng thì dải bị kéo ngược vào tâm. */
-.nav-menu {
+.nav-menu { /* nav align desktop */
+  transform: translateY(1px);
   position: relative;
   z-index: 1;
   display: flex;
@@ -427,7 +427,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   position: absolute;
   z-index: 0;
   right: 52px;
-  top: 50%;
+  top: calc(50% + 1px);
   transform: translateY(-50%);
   font-size: var(--fs-label);
   font-weight: 600;
