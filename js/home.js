@@ -81,6 +81,38 @@
     });
   }
 
+  /* ---------- Awards (mobile): hàng giữa màn hình đổi màu ----------
+     Không có hover nên hàng nằm ở giữa màn hình khi cuộn được tô màu và
+     phóng nhẹ (css/home.css .aw-row.is-center). Chỉ ở <= 900px. */
+  var awRows = Array.prototype.slice.call(document.querySelectorAll(".aw-row"));
+  if (awRows.length) {
+    var awMq = window.matchMedia("(max-width: 900px)");
+    var awTick = false, awCur = null;
+    function awPick() {
+      awTick = false;
+      var best = null;
+      if (awMq.matches) {
+        var mid = window.innerHeight / 2, bestD = Infinity;
+        awRows.forEach(function (r) {
+          var b = r.getBoundingClientRect();
+          if (b.bottom < 0 || b.top > window.innerHeight) return;
+          var d = Math.abs(b.top + b.height / 2 - mid);
+          if (d < bestD) { bestD = d; best = r; }
+        });
+        // Chỉ tô khi tâm hàng đủ gần giữa màn (trong một chiều cao hàng).
+        if (best && bestD > best.offsetHeight) best = null;
+      }
+      if (best === awCur) return;
+      if (awCur) awCur.classList.remove("is-center");
+      if (best) best.classList.add("is-center");
+      awCur = best;
+    }
+    function awOnScroll() { if (!awTick) { awTick = true; requestAnimationFrame(awPick); } }
+    window.addEventListener("scroll", awOnScroll, { passive: true });
+    window.addEventListener("resize", awOnScroll);
+    awPick();
+  }
+
   /* ---------- 2) Expertise ---------- */
   var row = document.querySelector(".exp-row");
   if (row) {

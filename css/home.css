@@ -340,16 +340,42 @@
   .exp-title { white-space: nowrap; }
   .exp-br { display: inline; }
 
-  .aw-row { height: auto; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.15); }
+  /* Figma "Awards mobile — Option A": mỗi hàng là một thẻ bo 5px, không
+     kẻ line giữa các hàng, cách nhau 6px. */
+  .aw-list { display: flex; flex-direction: column; gap: 6px; }
+  .aw-row { height: auto; padding: 0; border-top: none; }
   /* Mobile: tên giải và kết quả (Winner/Nominated) cùng một hàng,
      kết quả ở góc phải trên, align với tên giải. Năm vẫn ở trên cùng. */
-  .aw-card { position: static; display: flex; flex-wrap: wrap; align-items: flex-start; padding: 0; width: auto; transform: none !important; background: none; }
+  .aw-card {
+    position: static; display: flex; flex-wrap: wrap; align-items: flex-start;
+    padding: 14px 12px; width: auto; background: transparent;
+    transform: none; transform-origin: center;
+    transition: background-color 0.28s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Không có hover: hàng nằm giữa màn hình khi cuộn (js/home.js, .is-center)
+     đổi màu như hover desktop (cùng thứ tự màu thẻ Press), và thay vì trượt
+     sang phải thì phóng lớn một chút quanh tâm, vẫn căn giữa. */
+  .aw-row.is-center .aw-card { transform: scale(1.04); }
+  .aw-row:nth-child(1).is-center .aw-card { background: var(--green); }
+  .aw-row:nth-child(2).is-center .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(3).is-center .aw-card { background: var(--blue); }
+  .aw-row:nth-child(4).is-center .aw-card { background: var(--green); }
+  .aw-row:nth-child(5).is-center .aw-card { background: var(--orange); }
+  .aw-row:nth-child(6).is-center .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(7).is-center .aw-card { background: var(--blue); }
   .aw-year { display: block; flex: 1 1 100%; font-size: var(--fs-label); margin-bottom: 4px; }
   .aw-name, .aw-result, .aw-cat, .aw-org { display: block; white-space: normal; font-size: var(--fs-small); }
   .aw-name { flex: 1 1 auto; min-width: 0; }
   .aw-result { flex: 0 0 auto; align-self: flex-start; margin-top: 0; margin-left: 16px; opacity: 0.6; }
   .aw-cat { flex: 1 1 100%; opacity: 0.6; }
   .aw-org { flex: 1 1 100%; opacity: 0.6; margin-top: 4px; }
+  /* HTML để kết quả sau hạng mục (cho lưới desktop); mobile đưa kết quả
+     lên cùng hàng với tên giải, hạng mục và đơn vị xuống 2 dòng dưới. */
+  .aw-year { order: 0; }
+  .aw-name { order: 1; flex: 1 1 0; } /* tên dài tự xuống dòng, kết quả vẫn bên phải */
+  .aw-result { order: 2; text-align: right; }
+  .aw-cat { order: 3; margin-top: 8px; }
+  .aw-org { order: 4; margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
