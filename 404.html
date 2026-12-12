@@ -78,7 +78,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="/js/main.js"></script>
   <script>
-    /* Gradient cam trên số 404 đi theo chuột (Figma Option 4). Chỉ máy có chuột. */
+    /* Gradient cam trên số 404 luôn đi theo chuột (Figma Option 4). Chỉ máy có chuột. */
     (function () {
       var el = document.querySelector(".nf-bg");
       if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -95,7 +95,7 @@
         var r = el.getBoundingClientRect();
         tx = e.clientX - r.left; ty = e.clientY - r.top;
         if (first) { x = tx; y = ty; first = false; }
-        ta = (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top + r.height * 0.12) ? 1 : 0;
+        ta = 1; /* luôn bật: chuột ở ngoài số thì mép vệt cam vẫn chạm vào số */
         go();
       });
       document.addEventListener("mouseleave", function () { ta = 0; go(); });

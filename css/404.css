@@ -70,7 +70,7 @@
   letter-spacing: -0.06em;
   /* Figma: fill đen 5% + radial cam #e67021 50% -> 0 phủ lên trên.
      Gradient chạy theo chuột (--mx / --my / --ga do JS trong 404.html),
-     chỉ hiện khi chuột ở trên số 404. */
+     luôn theo chuột, kể cả khi chuột ở ngoài số. */
   --mx: 50%;
   --my: 50%;
   --ga: 0;
