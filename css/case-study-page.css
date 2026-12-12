@@ -154,6 +154,12 @@ html.js .cs-page [data-reveal], html.js .cs-page [data-reveal] * { transition: n
 .cs-page .credits-list p + p { margin-top: 0.35em; }
 
 /* Link "View all projects" (Vore): cùng bậc label như các link khác. */
+/* EGG:01 (ảnh hero gần vuông): hero cover full màn như bản gốc. Hiệu
+   ứng mở rộng từ /work dùng heroFull (js/work-new.js) khớp khung này.
+   ≤800px vẫn height:auto như mọi trang. */
+@media (min-width: 801px) {
+  .cs-page--hero-full .hero img { height: 100vh; max-height: 1860px; object-fit: cover; }
+}
 /* Nhãn "Other Projects" bên trái, "View all projects" dạt sang lề phải, cùng hàng. */
 .cs-page .others__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .cs-page .others__all { font-size: var(--fs-label); font-weight: 500; color: inherit; text-underline-offset: 3px; }

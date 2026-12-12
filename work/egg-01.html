@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.13/dist/lenis.css">
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/case-study.css">
-  <link rel="stylesheet" href="../css/egg-01.css">
+  <link rel="stylesheet" href="../css/case-study-page.css">
   <link rel="preload" as="image" href="/assets/case-study/egg-01/01-hero.jpg" fetchpriority="high">
   <!-- Chrome: không vẽ frame đầu tiên cho tới khi đã parse xong #cs-hero -->
   <link rel="expect" href="#cs-hero" blocking="render">
@@ -44,11 +44,11 @@
   <!-- Trang case study EGG:01 — bản Claude (nambaocreate.github.io/egg01)
        tích hợp vào site chính: giữ nguyên section, chữ và ảnh của
        Claude, thêm nav + footer + contact card của site. Ảnh ở
-       assets/case-study/egg-01/, CSS scope ở css/egg-01.css,
-       JS ở js/egg-01.js (Lenis + reveal của Claude, nav + lightbox
+       assets/case-study/egg-01/, dùng chung khuôn với các trang dự án
+       khác (css/case-study-page.css, js/case-study-page.js) (Lenis + reveal của Claude, nav + lightbox
        của site). Hero hiện đúng tỉ lệ gốc, không crop, để hiệu ứng
        mở rộng từ /work trùng khít (xem js/work-new.js). -->
-<div class="egg">
+<div class="cs-page cs-page--hero-full">
 <header class="hero cs-hero" id="cs-hero">
   <div class="media media--hero"><img class="cs-hero-img" src="/assets/case-study/egg-01/01-hero.jpg" alt="EGG:01 glass bottle and packaging" width="1920" height="1860" decoding="sync" fetchpriority="high"></div>
 <nav class="nav cs-nav" aria-label="Main">
@@ -88,8 +88,10 @@
 
   <section class="chapter">
     <div class="row intro">
-      <p class="label" data-reveal="fade">Introduction</p>
-      <div class="body body--lg">
+      <div class="head">
+        <p class="label" data-reveal="fade">Introduction</p>
+      </div>
+      <div class="body lead">
         <p data-reveal="text">EGG:01 is a speculative branding project that uses sarcasm to critique the extremes of modern consumerism. It envisions a future where technology has replaced biology and ethics, rebranding the natural egg as a cold, manufactured status symbol.</p>
         <p data-reveal="text">The project explores a world where material standing and aesthetics are prioritized over human emotion and authenticity.</p>
         <p data-reveal="text">Ultimately, EGG:01 serves as a commentary on the 'empty' nature of luxury industries that thrive on polished facades rather than actual substance.</p>
@@ -177,7 +179,10 @@
   </section>
 
   <section class="others">
-    <p class="label label--dark" data-reveal="fade">Other projects</p>
+    <div class="others__head">
+      <p class="label" data-reveal="fade">Other Projects</p>
+      <a class="others__all" href="/work" data-reveal="fade">View all projects</a>
+    </div>
     <div class="others__grid">
       <a class="card" href="/work/rmit25">
         <div class="media" data-reveal="img"><img src="/assets/work/rmit25.jpg" alt="RMIT 25th Anniversary Logo" loading="lazy" width="1920" height="1080"></div>
@@ -275,8 +280,8 @@
   </div>
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="../js/egg-01.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/case-study-page.js"></script>
   <script type="module" src="../js/others-expand.js"></script>
 </body>
 </html>
