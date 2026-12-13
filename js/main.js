@@ -688,6 +688,8 @@
     var targetSize = 64, growT = 1, startSize = 40;
     var angle = 0, omega = 0; /* goc xoay va toc do xoay rad/giay */
     var lastTs = 0;
+    var saverTime = 0, hitFloor = false;
+    var turbP1 = 0, turbP2 = 0, turbP3 = 0; /* pha gio xoay turbulence */
 
     var starFor = function (hex) {
       var n = parseInt(hex.replace("#", ""), 16);
@@ -733,10 +735,31 @@
       /* Trong luc keo xuong lien tuc, suc can khong khi rat nhe,
          bong tu xoay theo toc do xoay rieng cua no. Omega duong
          la xoay chieu kim dong ho (goc CSS tang dan). */
+      saverTime += dt;
+      /* Turbulence: gio xoay ngang lien tuc, cong ba song sin
+         lech pha nen luc day doi huong cham va muot, quy dao
+         cong ro chu khong bay thang dung. Truoc cu cham san
+         dau tien luc day yeu va luon huong phai de giu dung
+         logic spin kim dong ho nghieng phai truoc. */
+      var turb = (Math.sin(saverTime * 0.9 + turbP1)
+        + 0.6 * Math.sin(saverTime * 1.7 + turbP2)
+        + 0.35 * Math.sin(saverTime * 2.9 + turbP3)) / 1.95;
+      if (!hitFloor) {
+        vx += Math.abs(turb) * 160 * dt;
+      } else {
+        vx += turb * 560 * dt;
+        vy += Math.cos(saverTime * 1.15 + turbP2) * 130 * dt;
+      }
       vy += 700 * dt;
       vx *= (1 - 0.04 * dt);
       vy *= (1 - 0.015 * dt);
+      /* Spin tu bien thien trong luc bay de huong be o cu cham
+         sau kho doan, nhung truoc cham san dau tien giu spin
+         kim dong ho du manh. */
+      omega += Math.sin(saverTime * 1.3 + turbP3) * 2.4 * dt;
       omega *= (1 - 0.02 * dt);
+      if (!hitFloor) omega = Math.max(omega, 4.5);
+      omega = clamp(omega, -10, 10);
       bx += vx * dt;
       by += vy * dt;
       angle = (angle + omega * dt * 180 / Math.PI) % 360;
@@ -748,22 +771,26 @@
          cham tuong trai day xuong, cham tuong phai day len.
          Moi cu cham bom them nang luong de bong bat manh toi
          duoc ca bon canh, khong lui dan nay thap duoi san. */
-      var grip = 0.32;
+      var grip = 0.52;
       /* Chong nay thang dung nhieu nhip: sau cham san hoac tran,
          toc do ngang toi thieu, spin be them luc ngang theo dau
          spin hien tai de bong roi truc thang dung ngay nhip sau,
          du manh de thay ro nhung khong giat ngang dot ngot. */
       var ensureSideways = function (spinDir) {
-        var minVx = 270;
+        /* Toi thieu cao hon muc cu va ep goc ra khong bao gio
+           gan thang dung: toc do ngang it nhat bang 45 phan
+           tram toc do doc, tuc lech khoi truc dung tu 24 do. */
+        var minVx = Math.max(clamp(window.innerWidth * 0.32, 340, 580), Math.abs(vy) * 0.45);
         if (Math.abs(vx) >= minVx) return;
         var dir = spinDir || Math.sign(vx) || (Math.random() < 0.5 ? -1 : 1);
-        vx = dir * rand(minVx, minVx + 130);
-        if (Math.abs(omega) < 2.2) omega = dir * rand(2.2, 3.6);
+        vx = dir * rand(minVx, minVx + 170);
+        if (Math.abs(omega) < 3) omega = dir * rand(3, 5);
       };
       if (by >= maxY && vy > 0) {
         by = maxY;
         nextColor();
-        vx += (omega * radius - vx) * grip + Math.sign(omega) * rand(30, 110);
+        vx += (omega * radius - vx) * grip + Math.sign(omega) * rand(90, 230);
+        hitFloor = true;
         vy = -Math.max(vy * 0.94, Math.sqrt(2 * 700 * maxY) * rand(1.0, 1.14));
         ensureSideways(Math.sign(omega));
         omega = clamp(omega + (vx / radius - omega) * 0.35, -10, 10);
@@ -771,7 +798,7 @@
       if (by <= 0 && vy < 0) {
         by = 0;
         nextColor();
-        vx += (-omega * radius - vx) * grip - Math.sign(omega) * rand(30, 110);
+        vx += (-omega * radius - vx) * grip - Math.sign(omega) * rand(90, 230);
         vy = Math.max(Math.abs(vy) * 0.92, rand(520, 720));
         ensureSideways(-Math.sign(omega));
         omega = clamp(omega + (-vx / radius - omega) * 0.35, -10, 10);
@@ -780,19 +807,19 @@
         bx = 0;
         nextColor();
         vy += (omega * radius - vy) * grip * 0.7;
-        vx = Math.max(Math.abs(vx) * 0.94, rand(480, 660));
+        vx = Math.max(Math.abs(vx) * 0.94, rand(560, 760));
         omega = clamp(omega + (vy / radius - omega) * 0.3, -10, 10);
       }
       if (bx >= maxX && vx > 0) {
         bx = maxX;
         nextColor();
         vy += (-omega * radius - vy) * grip * 0.7;
-        vx = -Math.max(Math.abs(vx) * 0.94, rand(480, 660));
+        vx = -Math.max(Math.abs(vx) * 0.94, rand(560, 760));
         omega = clamp(omega + (-vy / radius - omega) * 0.3, -10, 10);
       }
 
       /* Giu toc do tong the de chiu, khong vang qua nhanh. */
-      vx = clamp(vx, -760, 760);
+      vx = clamp(vx, -900, 900);
       vy = clamp(vy, -1360, 1360);
       bx = clamp(bx, 0, maxX);
       by = clamp(by, 0, maxY);
@@ -840,6 +867,11 @@
       vx = 0;
       vy = 0;
       omega = 7.5;
+      saverTime = 0;
+      hitFloor = false;
+      turbP1 = Math.random() * Math.PI * 2;
+      turbP2 = Math.random() * Math.PI * 2;
+      turbP3 = Math.random() * Math.PI * 2;
       colorIdx = 0;
       applyColor();
       placeBall();
