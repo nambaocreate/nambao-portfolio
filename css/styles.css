@@ -1098,7 +1098,6 @@ body.home main,
   z-index: 2;
   border-radius: 0 0 28px 28px;
   overflow: clip;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
 }
 body.home main { background: #f2f2f0; }
 body:has(> .footer), body:has(> .footer-curtain) { background: #d15e15; }
