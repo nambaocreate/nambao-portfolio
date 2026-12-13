@@ -1575,3 +1575,54 @@ body:has(> .footer-curtain)::after {
 
 /* VIBE: headline nằm bên trái, mọi khung cắt đều giữ mép trái */
 img[src*="vibe-kv32"], .wn-expand img[src*="vibe/00-hero"] { object-position: left center; }
+
+/* ================= SCREENSAVER IDLE =================
+   De yen 30 giay: man hinh chuyen den, cuc cam tren nav rot
+   xuong nay quanh bon canh kieu DVD, cham canh doi mau trong
+   palette cua web. Logic o cuoi js/main.js. */
+.idle-saver {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .6s ease, visibility 0s linear .6s;
+  touch-action: none;
+  cursor: none;
+}
+.idle-saver.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .6s ease;
+}
+.idle-saver.is-leaving {
+  opacity: 0;
+  transition: opacity .35s ease, visibility 0s linear .35s;
+}
+.idle-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+.idle-ball-star {
+  display: block;
+  width: 57%;
+  height: 56%;
+  background: #000;
+  -webkit-mask: url(../assets/nav/nav-star.svg) no-repeat center / contain;
+  mask: url(../assets/nav/nav-star.svg) no-repeat center / contain;
+  animation: nav-ball-spin 20s linear infinite;
+}
+body.idle-on .nav-ball { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .idle-ball-star { animation: none; }
+}

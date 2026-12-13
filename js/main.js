@@ -634,4 +634,191 @@
     window.addEventListener("resize", requestFooterReveal);
     updateFooterReveal();
   }
+
+  /* ---------- Screensaver idle: de yen 30 giay ----------
+     Man hinh chuyen den, cuc cam tren nav rot xuong roi nay
+     quanh bon canh kieu DVD ngay xua, moi lan cham canh doi
+     mau trong palette cua web. Bat ky tuong tac nao cung thoat
+     ngay va tra trang ve dung vi tri cuon cu. Tab an thi khong
+     vao idle. prefers-reduced-motion thi khong chay han. */
+  if (!reduceMotion) {
+    var IDLE_MS = 30000;
+    var rootStyle = getComputedStyle(document.documentElement);
+    var palette = ["--orange", "--green", "--nav-lime", "--card-tan", "--cream", "--hero-bg"]
+      .map(function (v) { return rootStyle.getPropertyValue(v).trim(); })
+      .filter(Boolean)
+      .concat(["#d15e15", "#0f89fc", "#8c3800"]); /* footer, Press xanh duong, glow logo */
+    var saver = document.createElement("div");
+    saver.className = "idle-saver";
+    saver.setAttribute("aria-hidden", "true");
+    var idleBall = document.createElement("div");
+    idleBall.className = "idle-ball";
+    var idleStar = document.createElement("span");
+    idleStar.className = "idle-ball-star";
+    idleBall.appendChild(idleStar);
+    saver.appendChild(idleBall);
+    document.body.appendChild(saver);
+
+    var idleTimer = null;
+    var saverOn = false;
+    var saverLeaving = false;
+    var rafId = null;
+    var savedScrollY = 0;
+    var bx = 0, by = 0, vx = 0, vy = 0, ballSize = 64, colorIdx = 0;
+    var dropping = true;
+    var lastTs = 0;
+
+    var starFor = function (hex) {
+      var n = parseInt(hex.replace("#", ""), 16);
+      var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum < 0.32 ? "#e4dacd" : "#000";
+    };
+    var applyColor = function () {
+      idleBall.style.background = palette[colorIdx % palette.length];
+      idleStar.style.background = starFor(palette[colorIdx % palette.length]);
+    };
+    var nextColor = function () {
+      colorIdx = (colorIdx + 1) % palette.length;
+      applyColor();
+    };
+    var placeBall = function () {
+      idleBall.style.width = ballSize + "px";
+      idleBall.style.height = ballSize + "px";
+      idleBall.style.transform = "translate(" + bx + "px," + by + "px)";
+    };
+
+    var step = function (ts) {
+      if (!saverOn) return;
+      var dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      var maxX = window.innerWidth - ballSize;
+      var maxY = window.innerHeight - ballSize;
+      if (dropping) {
+        vy += 2600 * dt; /* trong luc cho cu rot dau tien */
+        bx += vx * dt;
+        by += vy * dt;
+        if (bx <= 0 || bx >= maxX) {
+          bx = Math.max(0, Math.min(bx, maxX));
+          vx = -vx;
+          nextColor();
+        }
+        if (by >= maxY) {
+          by = maxY;
+          nextColor();
+          if (vy > 420) {
+            vy = -vy * 0.62; /* nay thap dan vai nhip */
+          } else {
+            dropping = false; /* chuyen sang troi deu kieu DVD */
+            var speed = Math.max(160, Math.min(Math.min(window.innerWidth, window.innerHeight) * 0.3, 300));
+            vx = (vx < 0 ? -1 : 1) * speed * 0.78;
+            vy = -speed * 0.62;
+          }
+        }
+        if (by < 0) { by = 0; vy = Math.abs(vy); }
+      } else {
+        bx += vx * dt;
+        by += vy * dt;
+        if (bx <= 0 || bx >= maxX) {
+          bx = Math.max(0, Math.min(bx, maxX));
+          vx = -vx;
+          nextColor();
+        }
+        if (by <= 0 || by >= maxY) {
+          by = Math.max(0, Math.min(by, maxY));
+          vy = -vy;
+          nextColor();
+        }
+      }
+      placeBall();
+      rafId = requestAnimationFrame(step);
+    };
+
+    var enterSaver = function () {
+      if (saverOn || document.hidden) return;
+      saverOn = true;
+      saverLeaving = false;
+      savedScrollY = window.scrollY;
+      ballSize = Math.max(52, Math.min(window.innerWidth * 0.055, 76));
+      var navBallEl = document.querySelector(".nav-ball");
+      if (navBallEl) {
+        var rect = navBallEl.getBoundingClientRect();
+        bx = rect.left + rect.width / 2 - ballSize / 2;
+        by = rect.top + rect.height / 2 - ballSize / 2;
+      } else {
+        bx = window.innerWidth - ballSize - 40;
+        by = 20;
+      }
+      bx = Math.max(0, Math.min(bx, window.innerWidth - ballSize));
+      by = Math.max(0, by);
+      vx = -170;
+      vy = 0;
+      dropping = true;
+      colorIdx = 0;
+      applyColor();
+      placeBall();
+      document.body.classList.add("idle-on");
+      document.documentElement.style.overflow = "hidden";
+      saver.classList.remove("is-leaving");
+      saver.classList.add("is-on");
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(step);
+    };
+
+    var exitSaver = function () {
+      if (!saverOn || saverLeaving) return;
+      saverOn = false;
+      saverLeaving = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      saver.classList.remove("is-on");
+      saver.classList.add("is-leaving");
+      document.body.classList.remove("idle-on");
+      document.documentElement.style.overflow = "";
+      window.scrollTo({ top: savedScrollY, behavior: "instant" });
+      setTimeout(function () { saverLeaving = false; }, 400);
+    };
+
+    var armIdle = function () {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (document.hidden) return;
+      idleTimer = setTimeout(enterSaver, IDLE_MS);
+    };
+    var lastArm = 0;
+    var onActivity = function (e) {
+      if (saverOn) {
+        if (e.type === "keydown" || e.type === "wheel" || e.type === "touchmove") { e.preventDefault(); e.stopPropagation(); }
+        exitSaver();
+        armIdle();
+        return;
+      }
+      var now = Date.now();
+      if (e.type === "pointermove" && now - lastArm < 1000) return;
+      lastArm = now;
+      armIdle();
+    };
+    ["pointermove", "pointerdown", "keydown", "touchstart"].forEach(function (t) {
+      window.addEventListener(t, onActivity, { passive: true, capture: true });
+    });
+    window.addEventListener("wheel", onActivity, { passive: false, capture: true });
+    window.addEventListener("touchmove", onActivity, { passive: false, capture: true });
+    window.addEventListener("scroll", function () {
+      if (!saverOn) armIdle();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        if (idleTimer) clearTimeout(idleTimer);
+        exitSaver();
+      } else {
+        armIdle();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (!saverOn) return;
+      bx = Math.max(0, Math.min(bx, window.innerWidth - ballSize));
+      by = Math.max(0, Math.min(by, window.innerHeight - ballSize));
+      placeBall();
+    });
+    armIdle();
+  }
 })();
