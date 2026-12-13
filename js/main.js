@@ -522,6 +522,26 @@
     });
   }
 
+  /* ---------- Nav logo: inner glow theo con tro nhu footer ---------- */
+  if (finePointer && !reduceMotion) {
+    document.querySelectorAll(".nav-logo").forEach(function (logo) {
+      var svg = logo.querySelector(".nav-logo-svg");
+      if (!svg || logo.querySelector(".nav-logo-glow")) return;
+      var glow = svg.cloneNode(true);
+      glow.classList.add("nav-logo-glow");
+      glow.setAttribute("aria-hidden", "true");
+      logo.appendChild(glow);
+      ["pointermove", "pointerenter"].forEach(function (ev) {
+        logo.addEventListener(ev, function (e) {
+          if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          var r = logo.getBoundingClientRect();
+          logo.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          logo.style.setProperty("--my", (e.clientY - r.top) + "px");
+        });
+      });
+    });
+  }
+
   /* ---------- Footer logo: vet sang cam theo con tro ---------- */
   var footerLogo = document.querySelector(".footer-logo");
   var footerSvg = footerLogo && footerLogo.querySelector(".footer-logo-svg");

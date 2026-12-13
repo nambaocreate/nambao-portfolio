@@ -990,14 +990,14 @@
         viewer.classList.remove("is-entering");
         layer.classList.remove("is-entering");
       } });
-    var logoSvg = viewer.querySelector(".nav-logo-svg");
+    var logoSvg = viewer.querySelectorAll(".nav-logo-svg");
     var ball = viewer.querySelector(".nav-ball");
     var switchBtns = switchEl ? switchEl.querySelectorAll(".wn-switch-btn") : [];
     var switchBar = switchEl ? switchEl.querySelector(".wn-switch-bar") : null;
     var titleInner = titleEl.querySelector(".wn-title-inner");
     var tagEls = tagsEl.querySelectorAll(".wn-tag");
 
-    if (logoSvg) {
+    if (logoSvg.length) {
       tl.fromTo(logoSvg, { yPercent: 110 },
         { yPercent: 0, duration: 0.9, clearProps: "transform" }, 0.05);
     }

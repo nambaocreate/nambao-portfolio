@@ -368,7 +368,7 @@ ul { list-style: none; }
    khung -120..9580 x 2048 (rộng hơn khung footer 9382.8 vì đuôi chữ
    "o" chạy tới ~9557, khung cũ cắt mất đuôi). Lề trái âm 120 đơn vị
    để chữ "n" vẫn đứng đúng chỗ cũ. Màu theo currentColor. */
-.nav-logo { display: block; height: 1em; clip-path: inset(0 -24px 0 -24px); margin-top: 2px; }
+.nav-logo { display: block; position: relative; height: 1em; clip-path: inset(0 -24px 0 -24px); margin-top: 2px; }
 .nav-logo-svg { transition: transform 0.4s cubic-bezier(.65,0,.35,1); }
 body.footer-inview .nav-logo { pointer-events: none; }
 body.footer-inview .nav-logo-svg { transform: translateY(100%); }
@@ -383,6 +383,26 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   height: 1em;
   width: calc(1em * 9700 / 2048);
   margin-left: calc(-1em * 120 / 2048);
+}
+
+/* Hover logo nav: inner glow nau dam bam con tro nhu logo footer,
+   ban sao logo lam lop phu, mask radial nho theo kich thuoc logo. */
+.nav-logo-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(.65,0,.35,1);
+  -webkit-mask-image: radial-gradient(circle 42px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
+  mask-image: radial-gradient(circle 42px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
+}
+.nav-logo-svg.nav-logo-glow path { fill: #8c3800; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-logo:hover .nav-logo-glow { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-logo-glow { display: none; }
 }
 
 .nav-menu-wrap {
