@@ -82,6 +82,67 @@
     });
   }
 
+  /* ---------- Bo góc trên section xanh Introduction ----------
+     Section chạm hoặc vượt đỉnh viewport thì góc trên vuông hẳn,
+     không còn mẩu trắng ở góc khi bấm About trên nav. Cuộn lên,
+     mép trên rời đỉnh xuống dưới bao nhiêu thì bán kính tăng dần
+     bấy nhiêu, tối đa 28px desktop và 20px mobile, nên bo tròn
+     hiện ra mượt thay vì nhảy đột ngột. Vị trí mép trên theo tọa
+     độ trang được cache, vòng cuộn chỉ tính với scrollY, không
+     đọc layout mỗi frame, và chỉ chạy khi section gần đỉnh. */
+  var about = document.querySelector(".about");
+  if (about) {
+    var aboutTick = false, aboutTop = 0, aboutR = -1, aboutMax = 28;
+    function aboutDocTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function aboutMeasure() {
+      aboutMax = window.innerWidth <= 900 ? 20 : 28;
+      // About là phần tử đầu tiên trong main nên mép trên tự nhiên
+      // trùng mép trên của main. Khi section đang ghim sticky,
+      // offsetTop của nó bị đẩy xuống theo vị trí ghim, lấy giá
+      // trị nhỏ hơn trong hai cách đo để không đo thừa.
+      var main = about.parentElement;
+      aboutTop = Math.min(aboutDocTop(about), aboutDocTop(main));
+    }
+    function aboutApply() {
+      aboutTick = false;
+      var top = aboutTop - window.scrollY;
+      var r = top <= 0 ? 0 : (top >= aboutMax ? aboutMax : top);
+      r = Math.round(r * 10) / 10;
+      if (r === aboutR) return;
+      aboutR = r;
+      about.style.borderTopLeftRadius = r + "px";
+      about.style.borderTopRightRadius = r + "px";
+    }
+    function aboutOnScroll() {
+      // Xa đỉnh và bán kính đã ổn định thì bỏ qua, không hẹn frame.
+      if (aboutR === aboutMax && window.scrollY < aboutTop - aboutMax) return;
+      if (aboutR === 0 && window.scrollY > aboutTop) return;
+      if (!aboutTick) { aboutTick = true; requestAnimationFrame(aboutApply); }
+    }
+    var aboutLastW = window.innerWidth;
+    function aboutRemeasure() {
+      // Safari cảm ứng hiện ẩn thanh địa chỉ khi cuộn chỉ đổi
+      // chiều cao, vị trí section không đổi, bỏ qua để tránh đọc
+      // layout thừa. Desktop đổi chiều cao cửa sổ thì hero cao
+      // theo nên phải đo lại.
+      var coarse = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+      if (coarse && window.innerWidth === aboutLastW) { aboutOnScroll(); return; }
+      aboutLastW = window.innerWidth;
+      aboutMeasure();
+      aboutOnScroll();
+    }
+    window.addEventListener("scroll", aboutOnScroll, { passive: true });
+    window.addEventListener("resize", aboutRemeasure);
+    window.addEventListener("load", function () { aboutMeasure(); aboutOnScroll(); });
+    if (document.fonts) document.fonts.ready.then(function () { aboutMeasure(); aboutOnScroll(); });
+    aboutMeasure();
+    aboutApply();
+  }
+
   /* ---------- Awards (mobile + tablet): hàng giữa màn hình đổi màu ----------
      Không có hover nên hàng nằm ở giữa màn hình khi cuộn được tô màu và
      phóng nhẹ (css/home.css .aw-row.is-center). Mobile <= 900px, tablet
