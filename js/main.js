@@ -665,6 +665,7 @@
     var rafId = null;
     var savedScrollY = 0;
     var bx = 0, by = 0, vx = 0, vy = 0, ballSize = 64, colorIdx = 0;
+    var targetSize = 64, growT = 1, startSize = 40;
     var angle = 0, omega = 0; /* goc xoay va toc do xoay rad/giay */
     var lastTs = 0;
 
@@ -692,6 +693,17 @@
       if (!saverOn) return;
       var dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
+      /* Phong to lien mach tu dung kich thuoc cuc nav len kich
+         thuoc screensaver trong 0,85 giay dau, giu tam yen de
+         nhin nhu mot cuc duy nhat bien hinh, khong fade. */
+      if (growT < 1) {
+        growT = Math.min(1, growT + dt / 0.85);
+        var ease = 1 - Math.pow(1 - growT, 3);
+        var newSize = startSize + (targetSize - startSize) * ease;
+        bx -= (newSize - ballSize) / 2;
+        by -= (newSize - ballSize) / 2;
+        ballSize = newSize;
+      }
       var maxX = window.innerWidth - ballSize;
       var maxY = window.innerHeight - ballSize;
       var radius = ballSize / 2;
@@ -699,54 +711,56 @@
       var clamp = function (v, a, b) { return Math.max(a, Math.min(v, b)); };
 
       /* Trong luc keo xuong lien tuc, suc can khong khi rat nhe,
-         bong tu xoay theo toc do xoay rieng cua no. */
-      vy += 1150 * dt;
-      vx *= (1 - 0.05 * dt);
-      vy *= (1 - 0.02 * dt);
-      omega *= (1 - 0.03 * dt);
+         bong tu xoay theo toc do xoay rieng cua no. Omega duong
+         la xoay chieu kim dong ho (goc CSS tang dan). */
+      vy += 700 * dt;
+      vx *= (1 - 0.04 * dt);
+      vy *= (1 - 0.015 * dt);
+      omega *= (1 - 0.02 * dt);
       bx += vx * dt;
       by += vy * dt;
       angle = (angle + omega * dt * 180 / Math.PI) % 360;
 
-      /* Cham san: ma sat nhe giam toc ngang, spin be huong nay
-         lech ngau nhien co kiem soat, toc do xoay doi theo cu
-         cham. Nang luong thap thi van bat len du cao de tiep
-         tuc screensaver, khong ket lan duoi san. */
+      /* Ma sat tai diem cham keo van toc tam ve van toc lan
+         khong truot suy ra tu dau spin, khong random nguoc
+         vat ly. Spin kim dong ho (omega duong):
+         cham san day sang phai, cham tran day sang trai,
+         cham tuong trai day xuong, cham tuong phai day len.
+         Moi cu cham bom them nang luong de bong bat manh toi
+         duoc ca bon canh, khong lui dan nay thap duoi san. */
+      var grip = 0.32;
       if (by >= maxY && vy > 0) {
         by = maxY;
         nextColor();
-        vx = vx * 0.94 + omega * radius * 0.22 + rand(-75, 75);
-        vy = -Math.max(vy * 0.84, rand(620, 860));
-        omega = clamp(omega * 0.68 + (vx / radius) * 0.22 + rand(-1.6, 1.6), -7, 7);
+        vx += (omega * radius - vx) * grip + Math.sign(omega) * rand(30, 110);
+        vy = -Math.max(vy * 0.94, Math.sqrt(2 * 700 * maxY) * rand(1.0, 1.14));
+        omega = clamp(omega + (vx / radius - omega) * 0.35, -10, 10);
       }
-      /* Cham tran: spin day bong lech ngang khi bat xuong. */
       if (by <= 0 && vy < 0) {
         by = 0;
         nextColor();
-        vy = Math.abs(vy) * 0.86 + rand(30, 110);
-        vx += -omega * radius * 0.18 + rand(-65, 65);
-        omega = clamp(omega * 0.72 + rand(-1.8, 1.8), -7, 7);
+        vx += (-omega * radius - vx) * grip - Math.sign(omega) * rand(30, 110);
+        vy = Math.max(Math.abs(vy) * 0.92, rand(520, 720));
+        omega = clamp(omega + (-vx / radius - omega) * 0.35, -10, 10);
       }
-      /* Cham tuong trai phai: spin be huong doc, xoay doi chieu
-         mot phan nhu bong that co xoa vao tuong. */
       if (bx <= 0 && vx < 0) {
         bx = 0;
         nextColor();
-        vx = Math.abs(vx) * 0.88 + rand(40, 130);
-        vy += omega * radius * 0.2 + rand(-85, 85);
-        omega = clamp(-omega * 0.55 + rand(-2, 2), -7, 7);
+        vy += (omega * radius - vy) * grip * 0.7;
+        vx = Math.max(Math.abs(vx) * 0.94, rand(480, 660));
+        omega = clamp(omega + (vy / radius - omega) * 0.3, -10, 10);
       }
       if (bx >= maxX && vx > 0) {
         bx = maxX;
         nextColor();
-        vx = -(Math.abs(vx) * 0.88 + rand(40, 130));
-        vy += -omega * radius * 0.2 + rand(-85, 85);
-        omega = clamp(-omega * 0.55 + rand(-2, 2), -7, 7);
+        vy += (-omega * radius - vy) * grip * 0.7;
+        vx = -Math.max(Math.abs(vx) * 0.94, rand(480, 660));
+        omega = clamp(omega + (-vy / radius - omega) * 0.3, -10, 10);
       }
 
       /* Giu toc do tong the de chiu, khong vang qua nhanh. */
-      vx = clamp(vx, -540, 540);
-      vy = clamp(vy, -980, 980);
+      vx = clamp(vx, -760, 760);
+      vy = clamp(vy, -1360, 1360);
       bx = clamp(bx, 0, maxX);
       by = clamp(by, 0, maxY);
       placeBall();
@@ -758,22 +772,41 @@
       saverOn = true;
       saverLeaving = false;
       savedScrollY = window.scrollY;
-      ballSize = Math.max(52, Math.min(window.innerWidth * 0.055, 76));
+      targetSize = Math.max(56, Math.min(window.innerWidth * 0.06, 84));
       var navBallEl = document.querySelector(".nav-ball");
       if (navBallEl) {
         var rect = navBallEl.getBoundingClientRect();
-        bx = rect.left + rect.width / 2 - ballSize / 2;
-        by = rect.top + rect.height / 2 - ballSize / 2;
+        startSize = rect.width;
+        ballSize = startSize;
+        bx = rect.left;
+        by = rect.top;
+        /* Lay dung goc xoay hien tai cua sao tren nav de cuc
+           screensaver tiep quan khong nhay goc. */
+        var rotEl = navBallEl.querySelector(".nav-ball-rot");
+        angle = 0;
+        if (rotEl) {
+          var m = getComputedStyle(rotEl).transform;
+          if (m && m !== "none") {
+            var parts = m.match(/matrix\(([^)]+)\)/);
+            if (parts) {
+              var vals = parts[1].split(",").map(parseFloat);
+              angle = Math.atan2(vals[1], vals[0]) * 180 / Math.PI;
+            }
+          }
+        }
       } else {
+        startSize = 40;
+        ballSize = startSize;
         bx = window.innerWidth - ballSize - 40;
         by = 20;
+        angle = 0;
       }
-      bx = Math.max(0, Math.min(bx, window.innerWidth - ballSize));
-      by = Math.max(0, by);
-      vx = -170;
+      growT = 0;
+      /* Rot thang xuong, spin kim dong ho: cham san lan dau
+         ma sat day bong nghieng sang phai dung vat ly. */
+      vx = 0;
       vy = 0;
-      angle = 0;
-      omega = 3.4; /* dang xoay san theo chieu sao tren nav */
+      omega = 7.5;
       colorIdx = 0;
       applyColor();
       placeBall();

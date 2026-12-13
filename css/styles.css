@@ -1580,27 +1580,44 @@ img[src*="vibe-kv32"], .wn-expand img[src*="vibe/00-hero"] { object-position: le
    De yen 30 giay: man hinh chuyen den, cuc cam tren nav rot
    xuong nay quanh bon canh kieu DVD, cham canh doi mau trong
    palette cua web. Logic o cuoi js/main.js. */
+/* Nen den fade rieng o ::before, cuc bong khong fade: no bat
+   dau dung vi tri va kich thuoc cuc cam tren nav roi phong to
+   lien mach trong luc rot, nhin nhu mot cuc duy nhat. */
 .idle-saver {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: #000;
-  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .6s ease, visibility 0s linear .6s;
+  transition: visibility 0s linear .6s;
   touch-action: none;
   cursor: none;
 }
-.idle-saver.is-on {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+.idle-saver::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
   transition: opacity .6s ease;
 }
+.idle-saver.is-on {
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.idle-saver.is-on::before { opacity: 1; }
 .idle-saver.is-leaving {
+  visibility: visible;
+  transition: visibility 0s linear .35s;
+}
+.idle-saver.is-leaving::before {
   opacity: 0;
-  transition: opacity .35s ease, visibility 0s linear .35s;
+  transition: opacity .35s ease;
+}
+.idle-saver.is-leaving .idle-ball {
+  opacity: 0;
+  transition: opacity .35s ease;
 }
 .idle-ball {
   position: absolute;
