@@ -729,6 +729,7 @@
       }
       var maxX = window.innerWidth - ballSize;
       var maxY = window.innerHeight - ballSize;
+      var radius = ballSize / 2;
 
       /* Vat ly that, khong luc ao: chi co trong luc. Bong nay dan
          hoi tren mat tron (khong ma sat), giong bong nay tren kinh:
@@ -738,7 +739,12 @@
          - Cham tuong: chi doi chieu van toc ngang. Khong ma sat nen
            do lon van toc ngang khong bao gio doi -> khong the nay
            thang dung mot cho.
-         - Spin giu deu vi khong co ma sat nao tac dong len no.
+         - Spin: o moi lan cham, ma sat lam bong xoay dung chieu lan
+           tren mat do (gioi han bong loi nang, quan tinh quay rat
+           nho nen ma sat doi spin ma gan nhu khong doi van toc).
+           Bay giua khong trung thi spin giu nguyen.
+         - Dinh quy dao nam tren tran mot chut nen nhip nao cung
+           cham tran roi doi xuong.
          Khong gio, khong random, khong bom nang luong. */
       var g = 2 * Math.max(maxY - apexY, 1) / (FALL_S * FALL_S);
       by += vy * dt + 0.5 * g * dt * dt; /* nghiem chinh xac cua chuyen dong deu gia toc */
@@ -752,11 +758,13 @@
            nang luong), tinh lai moi lan de sai so so hoc khong cong
            don lam bong nay cao dan hay thap dan. */
         vy = -Math.sqrt(2 * g * Math.max(maxY - apexY, 1));
+        omega = vx / radius; /* lan tren san: sang phai = kim dong ho */
         nextColor();
       }
-      if (by <= 0 && vy < 0) { by = 0; vy = -vy; nextColor(); }
-      if (bx <= 0 && vx < 0) { bx = 0; vx = speedX; nextColor(); }
-      if (bx >= maxX && vx > 0) { bx = maxX; vx = -speedX; nextColor(); }
+      if (by <= 0 && vy < 0) { by = 0; vy = -vy; omega = -vx / radius; nextColor(); }
+      if (bx <= 0 && vx < 0) { bx = 0; vx = speedX; omega = vy / radius; nextColor(); }
+      if (bx >= maxX && vx > 0) { bx = maxX; vx = -speedX; omega = -vy / radius; nextColor(); }
+      omega = Math.max(-14, Math.min(omega, 14));
       bx = Math.max(0, Math.min(bx, maxX));
       by = Math.max(0, Math.min(by, maxY));
       placeBall();
@@ -801,11 +809,14 @@
       /* Dieu kien ban dau (khong phai luc): cuc nav duoc tha ra voi
          mot cu hat nhe vao giua man hinh. Dinh quy dao = vi tri tha.
          Toc do ngang theo be rong man hinh, giu nguyen suot luc chay. */
-      apexY = by;
+      /* Dinh ao tren tran 10% chieu cao: bong duoc nem xuong voi van
+         toc dung bang roi tu dinh do, nen nhip nao cung cham tran. */
+      apexY = -0.1 * window.innerHeight;
       speedX = Math.max(150, Math.min(window.innerWidth * 0.28, 480));
       vx = (bx + ballSize / 2 > window.innerWidth / 2 ? -1 : 1) * speedX;
-      vy = 0;
-      omega = 4.5; /* xoay deu chieu kim dong ho, ~0,7 vong/giay */
+      var g0 = 2 * (window.innerHeight - targetSize - apexY) / (FALL_S * FALL_S);
+      vy = Math.sqrt(2 * g0 * Math.max(by - apexY, 1));
+      omega = 4.5; /* tiep spin cua cuc nav (kim dong ho) */
       colorIdx = 0;
       applyColor();
       placeBall();
