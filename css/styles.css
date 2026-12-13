@@ -865,6 +865,7 @@ body.contact-open .wn-nav { position: relative; z-index: 2000; }
 
 .about {
   background: var(--green);
+  border-radius: 28px 28px 0 0;
   position: sticky;
   top: 0;
   z-index: 2;
@@ -1403,6 +1404,7 @@ body:has(> .footer-curtain)::after {
   /* Footer curtain mobile: main bo goc duoi nho hon, footer nam yen
      phia sau lo dan nhu desktop. */
   body.home main, .cs-page { border-radius: 0 0 20px 20px; }
+  .about { border-radius: 20px 20px 0 0; }
 
   .about-intro,
   .about-what { grid-template-columns: 1fr; gap: 24px; }
