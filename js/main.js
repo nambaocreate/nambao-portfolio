@@ -729,11 +729,23 @@
          Moi cu cham bom them nang luong de bong bat manh toi
          duoc ca bon canh, khong lui dan nay thap duoi san. */
       var grip = 0.32;
+      /* Chong nay thang dung nhieu nhip: sau cham san hoac tran,
+         toc do ngang toi thieu, spin be them luc ngang theo dau
+         spin hien tai de bong roi truc thang dung ngay nhip sau,
+         du manh de thay ro nhung khong giat ngang dot ngot. */
+      var ensureSideways = function (spinDir) {
+        var minVx = 270;
+        if (Math.abs(vx) >= minVx) return;
+        var dir = spinDir || Math.sign(vx) || (Math.random() < 0.5 ? -1 : 1);
+        vx = dir * rand(minVx, minVx + 130);
+        if (Math.abs(omega) < 2.2) omega = dir * rand(2.2, 3.6);
+      };
       if (by >= maxY && vy > 0) {
         by = maxY;
         nextColor();
         vx += (omega * radius - vx) * grip + Math.sign(omega) * rand(30, 110);
         vy = -Math.max(vy * 0.94, Math.sqrt(2 * 700 * maxY) * rand(1.0, 1.14));
+        ensureSideways(Math.sign(omega));
         omega = clamp(omega + (vx / radius - omega) * 0.35, -10, 10);
       }
       if (by <= 0 && vy < 0) {
@@ -741,6 +753,7 @@
         nextColor();
         vx += (-omega * radius - vx) * grip - Math.sign(omega) * rand(30, 110);
         vy = Math.max(Math.abs(vy) * 0.92, rand(520, 720));
+        ensureSideways(-Math.sign(omega));
         omega = clamp(omega + (-vx / radius - omega) * 0.35, -10, 10);
       }
       if (bx <= 0 && vx < 0) {
