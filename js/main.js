@@ -662,7 +662,8 @@
      ngay va tra trang ve dung vi tri cuon cu. Tab an thi khong
      vao idle. prefers-reduced-motion thi khong chay han. */
   if (!reduceMotion) {
-    var IDLE_MS = 30000;
+    /* ?saver trong URL: vao screensaver sau 1 giay (de xem thu). */
+    var IDLE_MS = /[?&]saver\b/.test(location.search) ? 1000 : 30000;
     var rootStyle = getComputedStyle(document.documentElement);
     var palette = ["--orange", "--green", "--nav-lime", "--card-tan", "--cream", "--hero-bg"]
       .map(function (v) { return rootStyle.getPropertyValue(v).trim(); })
