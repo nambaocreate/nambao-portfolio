@@ -378,10 +378,11 @@ a.aw-card { color: inherit; text-decoration: none; cursor: pointer; }
   .aw-org { order: 4; margin-top: 0; }
 }
 
-/* Tablet ngang 901-1180px cam ung: Awards trigger bang scroll nhu
-   mobile, hang giua man hinh doi mau ngay va phong nhe. Tablet doc
-   <= 900px da dung nhanh mobile o tren. */
-@media (min-width: 901px) and (max-width: 1180px) and (min-height: 600px) and (pointer: coarse) {
+/* Tablet ngang tu 901px cam ung, khong tran be rong de gom iPad Pro
+   ngang 1366px: Awards trigger bang scroll nhu mobile, hang giua man
+   hinh doi mau ngay va phong nhe. Tablet doc <= 900px da dung nhanh
+   mobile o tren. hover none + pointer coarse loai laptop co chuot. */
+@media (min-width: 901px) and (min-height: 600px) and (hover: none) and (pointer: coarse) {
   .exp-card { cursor: pointer; }
   .aw-row.is-center .aw-card { transform: scale(1.015); }
   .aw-row:nth-child(1).is-center .aw-card { background: var(--green); }
@@ -393,7 +394,7 @@ a.aw-card { color: inherit; text-decoration: none; cursor: pointer; }
   .aw-row:nth-child(7).is-center .aw-card { background: var(--blue); }
   .aw-row:nth-child(8).is-center .aw-card { background: var(--green); }
 }
-@media (min-width: 768px) and (max-width: 900px) and (min-height: 600px) and (pointer: coarse) {
+@media (min-width: 768px) and (max-width: 900px) and (min-height: 600px) and (hover: none) and (pointer: coarse) {
   .exp-card { cursor: pointer; }
 }
 
