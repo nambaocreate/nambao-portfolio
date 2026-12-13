@@ -378,6 +378,25 @@ a.aw-card { color: inherit; text-decoration: none; cursor: pointer; }
   .aw-org { order: 4; margin-top: 0; }
 }
 
+/* Tablet ngang 901-1180px cam ung: Awards trigger bang scroll nhu
+   mobile, hang giua man hinh doi mau ngay va phong nhe. Tablet doc
+   <= 900px da dung nhanh mobile o tren. */
+@media (min-width: 901px) and (max-width: 1180px) and (min-height: 600px) and (pointer: coarse) {
+  .exp-card { cursor: pointer; }
+  .aw-row.is-center .aw-card { transform: scale(1.015); }
+  .aw-row:nth-child(1).is-center .aw-card { background: var(--green); }
+  .aw-row:nth-child(2).is-center .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(3).is-center .aw-card { background: var(--blue); }
+  .aw-row:nth-child(4).is-center .aw-card { background: var(--green); }
+  .aw-row:nth-child(5).is-center .aw-card { background: var(--orange); }
+  .aw-row:nth-child(6).is-center .aw-card { background: var(--card-tan); }
+  .aw-row:nth-child(7).is-center .aw-card { background: var(--blue); }
+  .aw-row:nth-child(8).is-center .aw-card { background: var(--green); }
+}
+@media (min-width: 768px) and (max-width: 900px) and (min-height: 600px) and (pointer: coarse) {
+  .exp-card { cursor: pointer; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .intro-card-inner,
   .exp-card, .exp-img, .exp-panel, .exp-desc, .exp-desc .ln > span,

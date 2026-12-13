@@ -82,12 +82,13 @@
     });
   }
 
-  /* ---------- Awards (mobile): hàng giữa màn hình đổi màu ----------
+  /* ---------- Awards (mobile + tablet): hàng giữa màn hình đổi màu ----------
      Không có hover nên hàng nằm ở giữa màn hình khi cuộn được tô màu và
-     phóng nhẹ (css/home.css .aw-row.is-center). Chỉ ở <= 900px. */
+     phóng nhẹ (css/home.css .aw-row.is-center). Mobile <= 900px, tablet
+     cảm ứng 768-1180px (chiều cao >= 600px để loại điện thoại nằm ngang). */
   var awRows = Array.prototype.slice.call(document.querySelectorAll(".aw-row"));
   if (awRows.length) {
-    var awMq = window.matchMedia("(max-width: 900px)");
+    var awMq = window.matchMedia("(max-width: 900px), (min-width: 768px) and (max-width: 1180px) and (min-height: 600px) and (pointer: coarse)");
     var awTick = false, awCur = null, awGeom = [];
     // Cache tam va chieu cao tung hang theo toa do trang, do lai khi
     // doi kich thuoc, tai xong trang va font. Vong cuon chi lam phep
@@ -190,7 +191,15 @@
       row.classList.toggle("has-active", !!c);
     }
 
-    // Khong click, khong hover: chi cuon de reveal.
+    // Tablet cam ung 768-1180px: Competencies trigger bang tap, cham
+    // the nao mo the do, cuon khong tu doi the. Chieu cao >= 600px de
+    // loai dien thoai nam ngang, pointer coarse de laptop man hep giu
+    // nguyen hanh vi desktop.
+    var tabletMq = window.matchMedia("(min-width: 768px) and (max-width: 1180px) and (min-height: 600px) and (pointer: coarse)");
+    cards.forEach(function (c) {
+      c.addEventListener("click", function () { if (tabletMq.matches) setActive(c); });
+    });
+    // Con lai khong click: chi cuon de reveal (desktop hover o duoi).
     // Mobile the xep doc: the nao gan giua man hinh nhat thi mo, mo som
     // ngay khi the vao toi khoang 80% chieu cao man hinh nhu ban truoc.
     // Desktop 4 the cung mot hang ngang nen khong co the gan giua hon
@@ -213,6 +222,7 @@
     }
     function pickByScroll() {
       ticking = false;
+      if (tabletMq.matches) return; // tablet: chi tap moi doi the
       var vh = window.innerHeight, best = null;
       if (mq.matches) {
         var mid = window.scrollY + vh / 2, bestD = Infinity;
