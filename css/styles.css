@@ -1620,7 +1620,7 @@ img[src*="vibe-kv32"], .wn-expand img[src*="vibe/00-hero"] { object-position: le
   background: #000;
   -webkit-mask: url(../assets/nav/nav-star.svg) no-repeat center / contain;
   mask: url(../assets/nav/nav-star.svg) no-repeat center / contain;
-  animation: nav-ball-spin 20s linear infinite;
+  /* Sao khong tu xoay: JS xoay ca cuc bong theo spin vat ly. */
 }
 body.idle-on .nav-ball { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {

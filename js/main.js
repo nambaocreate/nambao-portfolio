@@ -665,7 +665,7 @@
     var rafId = null;
     var savedScrollY = 0;
     var bx = 0, by = 0, vx = 0, vy = 0, ballSize = 64, colorIdx = 0;
-    var dropping = true;
+    var angle = 0, omega = 0; /* goc xoay va toc do xoay rad/giay */
     var lastTs = 0;
 
     var starFor = function (hex) {
@@ -685,7 +685,7 @@
     var placeBall = function () {
       idleBall.style.width = ballSize + "px";
       idleBall.style.height = ballSize + "px";
-      idleBall.style.transform = "translate(" + bx + "px," + by + "px)";
+      idleBall.style.transform = "translate(" + bx + "px," + by + "px) rotate(" + angle + "deg)";
     };
 
     var step = function (ts) {
@@ -694,42 +694,61 @@
       lastTs = ts;
       var maxX = window.innerWidth - ballSize;
       var maxY = window.innerHeight - ballSize;
-      if (dropping) {
-        vy += 2600 * dt; /* trong luc cho cu rot dau tien */
-        bx += vx * dt;
-        by += vy * dt;
-        if (bx <= 0 || bx >= maxX) {
-          bx = Math.max(0, Math.min(bx, maxX));
-          vx = -vx;
-          nextColor();
-        }
-        if (by >= maxY) {
-          by = maxY;
-          nextColor();
-          if (vy > 420) {
-            vy = -vy * 0.62; /* nay thap dan vai nhip */
-          } else {
-            dropping = false; /* chuyen sang troi deu kieu DVD */
-            var speed = Math.max(160, Math.min(Math.min(window.innerWidth, window.innerHeight) * 0.3, 300));
-            vx = (vx < 0 ? -1 : 1) * speed * 0.78;
-            vy = -speed * 0.62;
-          }
-        }
-        if (by < 0) { by = 0; vy = Math.abs(vy); }
-      } else {
-        bx += vx * dt;
-        by += vy * dt;
-        if (bx <= 0 || bx >= maxX) {
-          bx = Math.max(0, Math.min(bx, maxX));
-          vx = -vx;
-          nextColor();
-        }
-        if (by <= 0 || by >= maxY) {
-          by = Math.max(0, Math.min(by, maxY));
-          vy = -vy;
-          nextColor();
-        }
+      var radius = ballSize / 2;
+      var rand = function (a, b) { return a + Math.random() * (b - a); };
+      var clamp = function (v, a, b) { return Math.max(a, Math.min(v, b)); };
+
+      /* Trong luc keo xuong lien tuc, suc can khong khi rat nhe,
+         bong tu xoay theo toc do xoay rieng cua no. */
+      vy += 1150 * dt;
+      vx *= (1 - 0.05 * dt);
+      vy *= (1 - 0.02 * dt);
+      omega *= (1 - 0.03 * dt);
+      bx += vx * dt;
+      by += vy * dt;
+      angle = (angle + omega * dt * 180 / Math.PI) % 360;
+
+      /* Cham san: ma sat nhe giam toc ngang, spin be huong nay
+         lech ngau nhien co kiem soat, toc do xoay doi theo cu
+         cham. Nang luong thap thi van bat len du cao de tiep
+         tuc screensaver, khong ket lan duoi san. */
+      if (by >= maxY && vy > 0) {
+        by = maxY;
+        nextColor();
+        vx = vx * 0.94 + omega * radius * 0.22 + rand(-75, 75);
+        vy = -Math.max(vy * 0.84, rand(620, 860));
+        omega = clamp(omega * 0.68 + (vx / radius) * 0.22 + rand(-1.6, 1.6), -7, 7);
       }
+      /* Cham tran: spin day bong lech ngang khi bat xuong. */
+      if (by <= 0 && vy < 0) {
+        by = 0;
+        nextColor();
+        vy = Math.abs(vy) * 0.86 + rand(30, 110);
+        vx += -omega * radius * 0.18 + rand(-65, 65);
+        omega = clamp(omega * 0.72 + rand(-1.8, 1.8), -7, 7);
+      }
+      /* Cham tuong trai phai: spin be huong doc, xoay doi chieu
+         mot phan nhu bong that co xoa vao tuong. */
+      if (bx <= 0 && vx < 0) {
+        bx = 0;
+        nextColor();
+        vx = Math.abs(vx) * 0.88 + rand(40, 130);
+        vy += omega * radius * 0.2 + rand(-85, 85);
+        omega = clamp(-omega * 0.55 + rand(-2, 2), -7, 7);
+      }
+      if (bx >= maxX && vx > 0) {
+        bx = maxX;
+        nextColor();
+        vx = -(Math.abs(vx) * 0.88 + rand(40, 130));
+        vy += -omega * radius * 0.2 + rand(-85, 85);
+        omega = clamp(-omega * 0.55 + rand(-2, 2), -7, 7);
+      }
+
+      /* Giu toc do tong the de chiu, khong vang qua nhanh. */
+      vx = clamp(vx, -540, 540);
+      vy = clamp(vy, -980, 980);
+      bx = clamp(bx, 0, maxX);
+      by = clamp(by, 0, maxY);
       placeBall();
       rafId = requestAnimationFrame(step);
     };
@@ -753,7 +772,8 @@
       by = Math.max(0, by);
       vx = -170;
       vy = 0;
-      dropping = true;
+      angle = 0;
+      omega = 3.4; /* dang xoay san theo chieu sao tren nav */
       colorIdx = 0;
       applyColor();
       placeBall();
