@@ -30,6 +30,9 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // Mobile va tablet cam ung: hover none + pointer coarse gom ca iPad
+  // Pro ngang 1366px, loai laptop co chuot/trackpad.
+  var coarseTouchMq = window.matchMedia("(hover: none) and (pointer: coarse)");
   if (typeof window.gsap === "undefined") {
     var v0 = document.getElementById("wn-viewer");
     if (v0) v0.classList.add("is-ready");
@@ -493,6 +496,8 @@
   // Một lệnh đi 1 dự án. Đang khóa thì xếp hàng: cùng chiều thì cộng dồn
   // (lăn 3 nấc nhanh = 3 dự án), đổi chiều thì bỏ hàng cũ, đi chiều mới.
   function request(dir) {
+    // Mobile/tablet khong lui bang cu chi, chi lui bang muc luc (goTo truc tiep).
+    if (dir < 0 && coarseTouchMq.matches) return;
     if (isBusy()) {
       if (pendingStep && (pendingStep > 0) !== (dir > 0)) pendingStep = dir;
       else pendingStep = Math.max(-3, Math.min(3, pendingStep + dir));
@@ -756,29 +761,50 @@
   }
 
   /* ---------- Kéo ảnh trước ----------
-     Màn rộng: kéo xuống quá 90px = sang dự án tiếp (tờ rơi luôn từ
-     chỗ thả), kéo lên = lùi lại. Màn hẹp (trang cuộn dọc): vuốt
-     ngang, trái = tiếp, phải = lùi. Dưới 6px vẫn là bấm. */
+     Desktop giu nguyen: keo doc, xuong qua 90px = tiep, len = lui.
+     Mobile/tablet cam ung: cam the di tu do theo ngon tay nhu cam
+     giac keo desktop, tha ra du nguong thi luon sang du an tiep,
+     keo huong nao cung vay, khong lui bang keo. Lui chi bang muc luc.
+     Cham nhe duoi nguong van la bam mo du an. Tren mobile, cu chi
+     doc troi ro ret duoc nhuong cho cuon trang; da chot keo the thi
+     the theo ca hai truc. */
   layer.addEventListener("pointerdown", function (e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || drag) return;
     var el = e.target.closest(".wn-card");
     if (!el) return;
     var c = cards[el.getAttribute("data-id")];
-    // Màn hẹp: vuốt ở bất kỳ lớp nào trong chồng ảnh cũng kéo ảnh trước,
-    // cho dễ bắt bằng ngón tay (không phải nhắm đúng ảnh trước).
-    if (c && c.kind === "layer" && !isPinnedLayout()) { c = cards[list[current].id]; el = c.el; }
+    var freeTouch = e.pointerType !== "mouse" && coarseTouchMq.matches;
+    // Cam ung: vuot o bat ky lop nao trong chong anh cung keo anh
+    // truoc, cho de bat bang ngon tay. Cham nhe lop sau van toi du an do.
+    if (c && c.kind === "layer" && (freeTouch || !isPinnedLayout())) { c = cards[list[current].id]; el = c.el; }
     if (!c || c.kind !== "front" || isBusy()) return;
     measure();
     drag = { c: c, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: gsap.getProperty(el, "x"),
-      oy: gsap.getProperty(el, "y"), active: false, vertical: isPinnedLayout(), lx: e.clientX, lt: now(), v: 0 };
+      oy: gsap.getProperty(el, "y"), active: false, vertical: isPinnedLayout(), freeTouch: freeTouch,
+      lx: e.clientX, ly: e.clientY, lt: now(), v: 0, vx: 0, vy: 0,
+      scrolling: false, scrollY0: window.scrollY };
   });
 
   window.addEventListener("pointermove", function (e) {
     if (!drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (drag.scrolling) {
+      e.preventDefault();
+      window.scrollTo(0, drag.scrollY0 - dy);
+      return;
+    }
     if (!drag.active) {
-      if (Math.hypot(dx, dy) < 6) return;
-      if (!drag.vertical && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }  // để trang cuộn
+      if (Math.hypot(dx, dy) < (drag.freeTouch ? 8 : 6)) return;
+      if (drag.freeTouch) {
+        // Mobile trang cuon doc: keo doc troi ro thi nhuong cuon trang.
+        // Tablet man ghim khong cuon trang nen chot keo moi huong.
+        if (!isPinnedLayout() && Math.abs(dy) > Math.abs(dx) * 1.15) {
+          drag.scrolling = true;
+          try { drag.c.el.setPointerCapture(e.pointerId); } catch (err) {}
+          window.scrollTo(0, drag.scrollY0 - dy);
+          return;
+        }
+      } else if (!drag.vertical && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
       drag.active = true;
       try { drag.c.el.setPointerCapture(e.pointerId); } catch (err) {}
       layer.classList.add("is-dragging");
@@ -787,11 +813,19 @@
       gsap.set(drag.c.el, { zIndex: 140 });
     }
     e.preventDefault();
-    // Vận tốc ngang (px/ms) để vẩy nhanh một đoạn ngắn cũng chuyển dự án.
     var tnow = now();
-    drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / Math.max(tnow - drag.lt, 1)) * 0.4;
-    drag.lx = e.clientX; drag.lt = tnow;
-    if (drag.vertical) {
+    var dt = Math.max(tnow - drag.lt, 1);
+    drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;
+    drag.vx = drag.vx * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;
+    drag.vy = drag.vy * 0.6 + ((e.clientY - drag.ly) / dt) * 0.4;
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = tnow;
+    if (drag.freeTouch) {
+      // Cung do bam tay, nghieng va nhip dan hoi nhu keo desktop:
+      // tween 0.25s power2.out duoi theo tay, nghieng theo truc ngang.
+      gsap.to(drag.c.el, { x: drag.ox + dx, y: drag.oy + dy,
+        rotation: Math.max(-5, Math.min(5, dx * 0.02)),
+        duration: 0.25, ease: "power2.out", overwrite: "auto" });
+    } else if (drag.vertical) {
       // Kéo lên bị hãm (chỉ đi 35%) vì tờ trước không thể chui vào chồng.
       var y = dy > 0 ? dy : dy * 0.35;
       gsap.to(drag.c.el, { y: drag.oy + y, rotation: Math.max(-4, Math.min(4, dx * 0.02)), duration: 0.25,
@@ -805,22 +839,38 @@
     if (!drag || e.pointerId !== drag.id) return;
     var d = drag;
     drag = null;
+    if (d.scrolling) {
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 50);
+      return;
+    }
     if (!d.active) return;
     layer.classList.remove("is-dragging");
     suppressClick = true;
     setTimeout(function () { suppressClick = false; }, 50);
     var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
-    var amount = d.vertical ? dy : -dx;
-    // Màn hẹp: ngưỡng 50px (thay 90/60), hoặc vẩy nhanh từ 20px.
-    if (!d.vertical && Math.abs(dx) > 20 && Math.abs(d.v) > 0.5 && now() - d.lt < 120) amount = d.v < 0 ? 999 : -999;
-    var fwd = d.vertical ? 90 : 50, back = d.vertical ? -60 : -50;
     pendingStep = 0;
-    if (amount > fwd && current < list.length - 1) { goTo(current + 1, { dragged: d.c }); return; }
-    if (amount < back && current > 0) {
-      var s0 = stateFor(0);
-      gsap.to(d.c.el, tweenVars(s0, { duration: 0.5, ease: "power3.out" }));
-      goTo(current - 1);
-      return;
+    if (d.freeTouch) {
+      var dist = Math.hypot(dx, dy);
+      var speed = Math.hypot(d.vx, d.vy);
+      var flick = dist > 24 && speed > 0.55 && now() - d.lt < 120;
+      // Tha ra luon tiep neu du nguong, bat ke huong keo. Du an cuoi
+      // thi dung nhu logic chuyen tiep hien tai, the dan hoi ve cho.
+      if (e.type !== "pointercancel" && (dist >= 56 || flick) && current < list.length - 1) {
+        goTo(current + 1, { dragged: d.c });
+        return;
+      }
+    } else {
+      var amount = d.vertical ? dy : -dx;
+      if (!d.vertical && Math.abs(dx) > 20 && Math.abs(d.v) > 0.5 && now() - d.lt < 120) amount = d.v < 0 ? 999 : -999;
+      var fwd = d.vertical ? 90 : 50, back = d.vertical ? -60 : -50;
+      if (amount > fwd && current < list.length - 1) { goTo(current + 1, { dragged: d.c }); return; }
+      if (amount < back && current > 0) {
+        var s0 = stateFor(0);
+        gsap.to(d.c.el, tweenVars(s0, { duration: 0.5, ease: "power3.out" }));
+        goTo(current - 1);
+        return;
+      }
     }
     var s = stateFor(0);
     gsap.to(d.c.el, tweenVars(s, { duration: 0.6, ease: "power3.out", overwrite: "auto",
@@ -877,7 +927,7 @@
     request(sign);
   }, { passive: false });
 
-  /* ---------- Cảm ứng màn rộng (iPad ngang): vuốt dọc ngoài ảnh = 1 dự án ---------- */
+  /* ---------- Cảm ứng màn rộng (iPad ngang): vuốt ngoài ảnh = dự án tiếp, không lùi ---------- */
   var touchY = null, touchX = null, touchDone = false;
   viewer.addEventListener("touchstart", function (e) {
     touchY = null;
@@ -892,8 +942,7 @@
     if (Math.abs(dy) > Math.abs(dx)) e.preventDefault();
     if (touchDone || Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
     touchDone = true;
-    var dir = dy > 0 ? 1 : -1;
-    request(dir);
+    request(1);
   }, { passive: false });
   viewer.addEventListener("touchend", function () { touchY = null; }, { passive: true });
 

@@ -331,6 +331,13 @@
 }
 
 .wn-cards.is-dragging .wn-card { cursor: grabbing; }
+/* Mobile/tablet cam ung cam the tu do ca hai truc; cu chi doc troi
+   tren mobile duoc JS chuyen thanh cuon trang, xem js/work-new.js. */
+@media (hover: none) and (pointer: coarse) {
+  .wn-card { touch-action: none; }
+}
+/* Cam the keo: bong do nhu hover desktop de the noi len khoi chong. */
+.wn-cards.is-dragging .wn-card.is-big .wn-card-inner { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); }
 
 .wn-card-inner {
   position: relative;
