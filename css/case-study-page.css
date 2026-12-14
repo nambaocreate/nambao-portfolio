@@ -65,6 +65,7 @@ html { scroll-behavior: auto; /* Lenis smooth scroll, không để CSS smooth sc
   padding-top: clamp(60px, 6.25vw, 120px);
 }
 .cs-page .case-title h1, .cs-page .case-title__tag {
+  text-wrap: balance;
   font-size: var(--fs-display);
   font-weight: 600; letter-spacing: -0.04em; line-height: 1.05;
 }
