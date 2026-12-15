@@ -1593,8 +1593,9 @@ body:has(> .footer-curtain)::after {
 .wn-expand img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .wn-expand .wn-expand-hi { opacity: 0; }
 
-/* VIBE: headline nằm bên trái, mọi khung cắt đều giữ mép trái */
-img[src*="vibe-kv32"], .wn-expand img[src*="vibe/00-hero"] { object-position: left center; }
+/* VIBE: thumbnail, lớp phóng và hero cùng một ảnh sân khấu, cùng điểm
+   crop giữa khung để transition liền mạch, không nhảy chủ thể. */
+img[src*="vibe-stage"], img[src*="vibe/00-hero-stage"], .wn-expand img[src*="vibe-stage"], .wn-expand img[src*="vibe/00-hero-stage"] { object-position: center center; }
 
 /* ================= SCREENSAVER IDLE =================
    De yen 30 giay: man hinh chuyen den, cuc cam tren nav rot
