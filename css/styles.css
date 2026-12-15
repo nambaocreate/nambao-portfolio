@@ -397,7 +397,7 @@ body.footer-inview .nav-logo-svg { transform: translateY(100%); }
   -webkit-mask-image: radial-gradient(circle 42px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
   mask-image: radial-gradient(circle 42px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
 }
-.nav-logo-svg.nav-logo-glow path { fill: #8c3800; }
+.nav-logo-svg.nav-logo-glow path { fill: #8c3800; transition: fill 0.3s ease; }
 @media (hover: hover) and (pointer: fine) {
   .nav-logo:hover .nav-logo-glow { opacity: 1; }
 }

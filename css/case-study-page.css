@@ -60,6 +60,9 @@ html { scroll-behavior: auto; /* Lenis smooth scroll, không để CSS smooth sc
 .cs-page .cs-hero .nav .nav-menu-label { color: #fff; }
 .cs-page .cs-hero .nav.cs-nav--dark .nav-logo,
 .cs-page .cs-hero .nav.cs-nav--dark .nav-menu-label { color: #000; }
+/* Logo trang: glow hover cam sang cua cuc tron nav, tach biet voi
+   logo den glow nau dam. Cuon qua hero logo den lai thi glow ve nau. */
+.cs-page .cs-hero .nav:not(.cs-nav--dark) .nav-logo-svg.nav-logo-glow path { fill: #e67021; }
 .cs-page .case-title {
   display: flex; justify-content: space-between; gap: 40px;
   padding-top: clamp(60px, 6.25vw, 120px);
