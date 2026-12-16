@@ -1597,13 +1597,19 @@ body:has(> .footer-curtain)::after {
    crop giữa khung để transition liền mạch, không nhảy chủ thể. */
 img[src*="vibe-stage"], img[src*="vibe/00-hero-stage"], .wn-expand img[src*="vibe-stage"], .wn-expand img[src*="vibe/00-hero-stage"] { object-position: center center; }
 
-/* EGG:01, Tad, Tuoi Hong 28: phan duoi anh quan trong (chu EGG:01
-   va de chai, hang duoi board Tad, chan poster TH28) nen neo crop
-   xuong duoi o moi noi: thumbnail Work, hero wheel trang chu, Other
-   Projects, lop phong transition va hero dich. Cung mot diem neo
-   nen khi bam thumbnail phong thanh hero khong nhay khung, phan
-   duoi luon hien du thay vi bi cat mat. */
-img[src*="work/egg01"], img[src*="egg-01/01-hero"],
+/* EGG:01: neo doc 48% o moi noi, thumbnail Work, hero wheel trang
+   chu, Other Projects, lop phong transition va hero dich. Dau chai
+   nam o khoang 30% chieu cao anh goc, neo nay cho dau chai hien tron
+   kem khoang trong thoang phia tren, khong sat mep khung, dong thoi
+   chu EGG:01 tren hop van hien tron o khung hero 16:9. Cung mot
+   diem neo nen khi bam thumbnail phong thanh hero khong nhay khung. */
+img[src*="work/egg01"], img[src*="egg-01/01-hero"] { object-position: center 48%; }
+
+/* Tad, Tuoi Hong 28: phan duoi anh quan trong (hang duoi board Tad,
+   chan poster TH28) nen neo crop xuong duoi o moi noi: thumbnail
+   Work, hero wheel trang chu, Other Projects, lop phong transition
+   va hero dich. Cung mot diem neo nen khi bam thumbnail phong thanh
+   hero khong nhay khung, phan duoi luon hien du thay vi bi cat mat. */
 img[src*="work/tad.jpg"], img[src*="tad/01-hero"],
 img[src*="work/th28"], img[src*="tuoi-hong-28/01-hero"] { object-position: center bottom; }
 
