@@ -34,7 +34,19 @@ html { scroll-behavior: auto; /* Lenis smooth scroll, không để CSS smooth sc
 }
 .cs-page img { display: block; width: 100%; height: auto; }
 .cs-page a { color: inherit; text-decoration: none; }
-.cs-page .wrap { padding: 0 var(--cs-gutter) var(--cs-section); }
+.cs-page .wrap {
+  padding: 0 var(--cs-gutter) var(--cs-section);
+  /* Section trang truot len de hero parallax: nen dac, nam tren
+     hero, bo tron hai goc tren (JS chinh ban kinh theo cuon,
+     cham dinh man hinh thi vuong han nhu section xanh trang chu). */
+  position: relative;
+  z-index: 1;
+  background: var(--cs-bg);
+  border-radius: 28px 28px 0 0;
+}
+@media (max-width: 900px) {
+  .cs-page .wrap { border-radius: 20px 20px 0 0; }
+}
 /* Header dùng class "hero" trùng với .hero của trang chủ trong
    styles.css (padding 100px, flex căn giữa, sticky, min-height,
    nền hero). Trả hero case study về khối full-bleed bình thường,

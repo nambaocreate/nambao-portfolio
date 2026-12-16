@@ -655,6 +655,111 @@
     updateFooterReveal();
   }
 
+
+  /* ---------- Parallax footer + hero project + bo goc section trang ----------
+     Footer (moi trang co footer): fixed phia sau tam noi dung, noi
+     dung ben trong bat dau thap hon vi tri cuoi 90px desktop, 48px
+     mobile, dich len cham hon tam noi dung, ve dung cho khi footer
+     lo tron o cuoi trang.
+     Hero project (.cs-hero): anh hero troi cham hon toc do cuon,
+     bu lai 30% desktop, 18% mobile, thu nho va mo dan nhe. Luc moi
+     vao trang khong dat transform nao de transition phong tu the
+     Work thanh hero van khit crop, parallax chi bat dau khi cuon.
+     Section trang (.wrap) truot len de hero, bo tron hai goc tren
+     28px desktop, 20px mobile nhu section xanh trang chu; mep tren
+     cham hoac vuot dinh man hinh thi vuong han, cuon nguoc len mep
+     roi dinh thi bo dan tro lai.
+     Chi tinh khi hero hoac footer gan viewport, vi tri cache theo
+     toa do trang, vong cuon chi tinh voi scrollY qua rAF. */
+  if (!reduceMotion) {
+    var ftTop = siteFooter && siteFooter.querySelector(".footer-top");
+    var ftLogo = siteFooter && siteFooter.querySelector(".footer-logo");
+    var csMedia = document.querySelector(".cs-hero .media--hero");
+    var csWrap = csMedia && document.querySelector(".cs-page .wrap");
+    if (ftTop) ftTop.style.willChange = "transform";
+    if (ftLogo) ftLogo.style.willChange = "transform";
+    if (csMedia) csMedia.style.willChange = "transform, opacity";
+    var pxTick2 = false, pxMax2 = 0, pxVh2 = window.innerHeight;
+    var pxMobile2 = false, csHeroH = 0, csWrapTop = 0, csR = -1;
+    var ftDone = false, csDone = false;
+    function pxDocTop(el) {
+      var t = 0;
+      while (el) { t += el.offsetTop; el = el.offsetParent; }
+      return t;
+    }
+    function pxMeasure2() {
+      pxVh2 = window.innerHeight;
+      pxMobile2 = window.innerWidth <= 900;
+      pxMax2 = document.documentElement.scrollHeight - pxVh2;
+      if (csMedia) csHeroH = csMedia.offsetHeight;
+      if (csWrap) csWrapTop = pxDocTop(csWrap);
+    }
+    function pxApply2() {
+      pxTick2 = false;
+      var y = window.scrollY;
+      if (csMedia && csHeroH > 0) {
+        if (y < csHeroH * 1.05) {
+          csDone = false;
+          if (y <= 0) {
+            csMedia.style.transform = "";
+            csMedia.style.opacity = "";
+          } else {
+            var p = Math.min(y / csHeroH, 1);
+            var f = pxMobile2 ? 0.18 : 0.3;
+            var sc = 1 - (pxMobile2 ? 0.015 : 0.03) * p;
+            csMedia.style.transform = "translateY(" + (y * f).toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+            csMedia.style.opacity = (1 - (pxMobile2 ? 0.25 : 0.35) * p).toFixed(3);
+          }
+        } else if (!csDone) {
+          csDone = true;
+          var f2 = pxMobile2 ? 0.18 : 0.3;
+          csMedia.style.transform = "translateY(" + (csHeroH * f2).toFixed(1) + "px) scale(" + (pxMobile2 ? 0.985 : 0.97) + ")";
+          csMedia.style.opacity = pxMobile2 ? "0.75" : "0.65";
+        }
+        if (csWrap) {
+          var top = csWrapTop - y;
+          var rMax = pxMobile2 ? 20 : 28;
+          var r = top <= 0 ? 0 : (top >= rMax ? rMax : top);
+          r = Math.round(r * 10) / 10;
+          if (r !== csR) {
+            csR = r;
+            csWrap.style.borderTopLeftRadius = r + "px";
+            csWrap.style.borderTopRightRadius = r + "px";
+          }
+        }
+      }
+      if (ftTop || ftLogo) {
+        if (y > pxMax2 - pxVh2 * 1.05) {
+          ftDone = false;
+          var prog = Math.min(Math.max((y - (pxMax2 - pxVh2)) / pxVh2, 0), 1);
+          var off = (1 - prog) * (pxMobile2 ? 48 : 90);
+          var t = "translateY(" + off.toFixed(1) + "px)";
+          if (ftTop) ftTop.style.transform = t;
+          if (ftLogo) ftLogo.style.transform = t;
+        } else if (!ftDone) {
+          ftDone = true;
+          var t0 = "translateY(" + (pxMobile2 ? 48 : 90) + "px)";
+          if (ftTop) ftTop.style.transform = t0;
+          if (ftLogo) ftLogo.style.transform = t0;
+        }
+      }
+    }
+    function pxOnScroll2() {
+      var y = window.scrollY;
+      var heroIdle = !csMedia || (csDone && y >= csHeroH * 1.05);
+      var footIdle = !(ftTop || ftLogo) || (ftDone && y <= pxMax2 - pxVh2 * 1.05);
+      if (heroIdle && footIdle) return;
+      if (!pxTick2) { pxTick2 = true; requestAnimationFrame(pxApply2); }
+    }
+    function pxRemeasure2() { pxMeasure2(); ftDone = false; csDone = false; csR = -1; pxOnScroll2(); }
+    window.addEventListener("scroll", pxOnScroll2, { passive: true });
+    window.addEventListener("resize", pxRemeasure2);
+    window.addEventListener("load", pxRemeasure2);
+    if (document.fonts) document.fonts.ready.then(pxRemeasure2);
+    pxMeasure2();
+    pxApply2();
+  }
+
   /* ---------- Screensaver idle: de yen 30 giay ----------
      Man hinh chuyen den, cuc cam tren nav rot xuong roi nay
      quanh bon canh kieu DVD ngay xua, moi lan cham canh doi
