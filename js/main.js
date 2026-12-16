@@ -662,7 +662,9 @@
      mobile, dich len cham hon tam noi dung, ve dung cho khi footer
      lo tron o cuoi trang.
      Hero project (.cs-hero): anh hero troi cham hon toc do cuon,
-     bu lai 30% desktop, 18% mobile, thu nho va mo dan nhe. Luc moi
+     bu lai 30% desktop, 18% mobile va mo dan nhe. Khong thu nho
+     anh, anh giu nguyen kich thuoc phu kin be ngang khung nen
+     khong lo vien trang hai ben o bat ky vi tri cuon nao. Luc moi
      vao trang khong dat transform nao de transition phong tu the
      Work thanh hero van khit crop, parallax chi bat dau khi cuon.
      Section trang (.wrap) truot len de hero, bo tron hai goc tren
@@ -706,14 +708,13 @@
           } else {
             var p = Math.min(y / csHeroH, 1);
             var f = pxMobile2 ? 0.18 : 0.3;
-            var sc = 1 - (pxMobile2 ? 0.015 : 0.03) * p;
-            csMedia.style.transform = "translateY(" + (y * f).toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+            csMedia.style.transform = "translateY(" + (y * f).toFixed(1) + "px)";
             csMedia.style.opacity = (1 - (pxMobile2 ? 0.25 : 0.35) * p).toFixed(3);
           }
         } else if (!csDone) {
           csDone = true;
           var f2 = pxMobile2 ? 0.18 : 0.3;
-          csMedia.style.transform = "translateY(" + (csHeroH * f2).toFixed(1) + "px) scale(" + (pxMobile2 ? 0.985 : 0.97) + ")";
+          csMedia.style.transform = "translateY(" + (csHeroH * f2).toFixed(1) + "px)";
           csMedia.style.opacity = pxMobile2 ? "0.75" : "0.65";
         }
         if (csWrap) {
