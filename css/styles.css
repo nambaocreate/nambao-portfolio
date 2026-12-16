@@ -1597,6 +1597,16 @@ body:has(> .footer-curtain)::after {
    crop giữa khung để transition liền mạch, không nhảy chủ thể. */
 img[src*="vibe-stage"], img[src*="vibe/00-hero-stage"], .wn-expand img[src*="vibe-stage"], .wn-expand img[src*="vibe/00-hero-stage"] { object-position: center center; }
 
+/* EGG:01, Tad, Tuoi Hong 28: phan duoi anh quan trong (chu EGG:01
+   va de chai, hang duoi board Tad, chan poster TH28) nen neo crop
+   xuong duoi o moi noi: thumbnail Work, hero wheel trang chu, Other
+   Projects, lop phong transition va hero dich. Cung mot diem neo
+   nen khi bam thumbnail phong thanh hero khong nhay khung, phan
+   duoi luon hien du thay vi bi cat mat. */
+img[src*="work/egg01"], img[src*="egg-01/01-hero"],
+img[src*="work/tad.jpg"], img[src*="tad/01-hero"],
+img[src*="work/th28"], img[src*="tuoi-hong-28/01-hero"] { object-position: center bottom; }
+
 /* ================= SCREENSAVER IDLE =================
    De yen 30 giay: man hinh chuyen den, cuc cam tren nav rot
    xuong nay quanh bon canh kieu DVD, cham canh doi mau trong
