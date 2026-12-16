@@ -193,6 +193,87 @@
     awPick();
   }
 
+
+  /* ---------- Parallax hero + footer (chi trang chu) ----------
+     Hero ghim sticky, noi dung hero troi len cham hon toc do cuon
+     (desktop 30%, mobile 18%), thu nho rat nhe va mo dan bang lop
+     phu mau nen hero de khong dat opacity len vong 3D (tranh lam
+     phang preserve-3d). Footer fixed phia sau: noi dung ben trong
+     bat dau thap hon vi tri cuoi roi dich len cham hon tam noi
+     dung, ve dung cho khi footer lo tron. Chi tinh khi hero hoac
+     footer gan viewport, khong doc layout moi frame. */
+  if (!reduce) {
+    var pxHero = document.querySelector(".hero:not(.cs-hero)");
+    var pxWheel = pxHero && pxHero.querySelector(".hero-wheel");
+    var pxFooter = document.querySelector(".footer");
+    var pxTop = pxFooter && pxFooter.querySelector(".footer-top");
+    var pxLogo = pxFooter && pxFooter.querySelector(".footer-logo");
+    var pxFade = null;
+    if (pxHero && pxWheel) {
+      pxFade = document.createElement("div");
+      pxFade.setAttribute("aria-hidden", "true");
+      pxFade.style.cssText = "position:absolute;inset:0;background:var(--hero-bg);opacity:0;pointer-events:none;z-index:3";
+      pxHero.appendChild(pxFade);
+      pxWheel.style.willChange = "transform";
+    }
+    if (pxTop) pxTop.style.willChange = "transform";
+    if (pxLogo) pxLogo.style.willChange = "transform";
+    var pxTick = false, pxMax = 0, pxVh = window.innerHeight, pxMobile = false;
+    var pxHeroDone = false, pxFootDone = false;
+    function pxMeasure() {
+      pxVh = window.innerHeight;
+      pxMobile = window.innerWidth <= 900;
+      pxMax = document.documentElement.scrollHeight - pxVh;
+    }
+    function pxApply() {
+      pxTick = false;
+      var y = window.scrollY;
+      if (pxWheel) {
+        if (y < pxVh * 1.05) {
+          pxHeroDone = false;
+          var p = Math.min(Math.max(y / pxVh, 0), 1);
+          var f = pxMobile ? 0.18 : 0.3;
+          var ty = -50 - y * f;
+          var sc = 1 - (pxMobile ? 0.015 : 0.03) * p;
+          pxWheel.style.transform = "translateY(" + ty.toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+          if (pxFade) pxFade.style.opacity = ((pxMobile ? 0.25 : 0.35) * p).toFixed(3);
+        } else if (!pxHeroDone) {
+          pxHeroDone = true;
+          var f2 = pxMobile ? 0.18 : 0.3;
+          pxWheel.style.transform = "translateY(" + (-50 - pxVh * f2).toFixed(1) + "px) scale(" + (pxMobile ? 0.985 : 0.97) + ")";
+          if (pxFade) pxFade.style.opacity = pxMobile ? "0.25" : "0.35";
+        }
+      }
+      if (pxTop || pxLogo) {
+        if (y > pxMax - pxVh * 1.05) {
+          pxFootDone = false;
+          var prog = Math.min(Math.max((y - (pxMax - pxVh)) / pxVh, 0), 1);
+          var off = (1 - prog) * (pxMobile ? 48 : 90);
+          var t = "translateY(" + off.toFixed(1) + "px)";
+          if (pxTop) pxTop.style.transform = t;
+          if (pxLogo) pxLogo.style.transform = t;
+        } else if (!pxFootDone) {
+          pxFootDone = true;
+          var t0 = "translateY(" + (pxMobile ? 48 : 90) + "px)";
+          if (pxTop) pxTop.style.transform = t0;
+          if (pxLogo) pxLogo.style.transform = t0;
+        }
+      }
+    }
+    function pxOnScroll() {
+      var y = window.scrollY;
+      if (y >= pxVh * 1.05 && y <= pxMax - pxVh * 1.05 && pxHeroDone && pxFootDone) return;
+      if (!pxTick) { pxTick = true; requestAnimationFrame(pxApply); }
+    }
+    function pxRemeasure() { pxMeasure(); pxHeroDone = false; pxFootDone = false; pxOnScroll(); }
+    window.addEventListener("scroll", pxOnScroll, { passive: true });
+    window.addEventListener("resize", pxRemeasure);
+    window.addEventListener("load", pxRemeasure);
+    if (document.fonts) document.fonts.ready.then(pxRemeasure);
+    pxMeasure();
+    pxApply();
+  }
+
   /* ---------- 2) Expertise ---------- */
   var row = document.querySelector(".exp-row");
   if (row) {
