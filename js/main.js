@@ -412,36 +412,84 @@
     closeMenu();
   });
 
-  /* ---------- 5b. Card contact: copy email, lật mặt, nghiêng theo chuột ---------- */
+  /* ---------- 5b. Copy email: card contact và footer ---------- */
+  // Fallback đồng bộ cho Safari cũ và ngữ cảnh không có Clipboard API.
+  // iOS cần focus rồi setSelectionRange rõ ràng, chỉ select() là chưa đủ.
+  // Trả về true chỉ khi trình duyệt xác nhận lệnh copy đã chạy.
   function fallbackCopy(text) {
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
     ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
     ta.style.opacity = "0";
+    ta.style.fontSize = "16px"; // tránh iOS tự zoom khi focus
     document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); } catch (err) {}
+    var ok = false;
+    try {
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
     document.body.removeChild(ta);
+    return ok;
+  }
+
+  // Copy thật rồi mới báo thành công: ưu tiên Clipboard API, lỗi thì
+  // fallback textarea. Callback nhận true khi copy được, false khi cả
+  // hai đường đều thất bại.
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { done(true); },
+        function () { done(fallbackCopy(text)); }
+      );
+    } else {
+      done(fallbackCopy(text));
+    }
   }
 
   if (emailBtn && copiedBadge) {
     emailBtn.addEventListener("click", function (e) {
       e.stopPropagation(); // bấm email thì copy, không lật card
-      var email = "hi@nambaodesign.com";
-      var done = function () {
+      copyText("hi@nambaodesign.com", function (ok) {
+        if (!ok) return;
         copiedBadge.classList.add("is-show");
         clearTimeout(copiedTimer);
         copiedTimer = setTimeout(function () { copiedBadge.classList.remove("is-show"); }, 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(done, function () { fallbackCopy(email); done(); });
-      } else {
-        fallbackCopy(email);
-        done();
-      }
+      });
     });
   }
+
+  // Email ở footer: bấm là copy, chữ Copied thay email trong 1,8 giây
+  // rồi trở lại. Chỉ hiện Copied khi copy thành công. Copy thất bại
+  // hẳn thì mở mailto như cũ. Giữ phím bổ trợ thì để trình duyệt xử
+  // lý link như bình thường.
+  document.querySelectorAll(".footer-email").forEach(function (link) {
+    var timer = null;
+    link.setAttribute("aria-label", "Copy email hi@nambaodesign.com");
+    link.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      copyText("hi@nambaodesign.com", function (ok) {
+        if (!ok) {
+          window.location.href = link.href;
+          return;
+        }
+        link.classList.add("is-copied");
+        link.setAttribute("aria-label", "Copied hi@nambaodesign.com");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          link.classList.remove("is-copied");
+          link.setAttribute("aria-label", "Copy email hi@nambaodesign.com");
+        }, 1800);
+      });
+    });
+  });
 
   if (cardFlip) {
     // Bấm vùng trống của card thì lật mặt; bấm email hoặc logo

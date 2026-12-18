@@ -1218,6 +1218,28 @@ body:has(> .footer-curtain)::after {
 .footer-links a:focus-visible,
 .footer-email:focus-visible { text-decoration: underline; }
 
+/* Bấm email footer: copy xong thì chữ Copied thay email ngay tại chỗ,
+   cùng khung và cỡ chữ nên không nhảy layout. Email mờ đi, Copied hiện
+   lên, sau 1,8 giây JS gỡ class để trở lại bình thường. */
+.footer-email { position: relative; cursor: pointer; }
+.footer-email .roll-copy { transition: opacity 0.2s ease; }
+.footer-email::after {
+  content: "Copied";
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.footer-email.is-copied .roll-copy { opacity: 0; }
+.footer-email.is-copied::after { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-email .roll-copy,
+  .footer-email::after { transition: none; }
+}
+
 /* Logo footer: chữ "nambao" font Sarina, tràn viền giống logo
    trong card contact xanh lá (card dùng Sarina 190.618px trên
    card 813.565px = 23.43% chiều rộng, letter-spacing -0.70%,
