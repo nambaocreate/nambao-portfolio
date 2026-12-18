@@ -465,12 +465,25 @@
     });
   }
 
-  // Email ở footer: bấm là copy, chữ Copied thay email trong 1,8 giây
-  // rồi trở lại. Chỉ hiện Copied khi copy thành công. Copy thất bại
-  // hẳn thì mở mailto như cũ. Giữ phím bổ trợ thì để trình duyệt xử
-  // lý link như bình thường.
+  // Email ở footer: bấm là copy, email giữ nguyên, nhãn COPIED kèm
+  // dấu tick hiện bên phải email như card contact trong 1,8 giây rồi
+  // ẩn. Chỉ hiện khi copy thành công. Copy thất bại hẳn thì mở
+  // mailto như cũ. Giữ phím bổ trợ thì để trình duyệt xử lý link
+  // như bình thường.
   document.querySelectorAll(".footer-email").forEach(function (link) {
     var timer = null;
+    // Bọc email trong một hàng riêng để nhãn COPIED neo bên phải
+    // email bằng absolute, không đẩy layout và không bị overflow
+    // hidden của hiệu ứng roll cắt mất.
+    var row = document.createElement("span");
+    row.className = "footer-email-row";
+    link.parentNode.insertBefore(row, link);
+    row.appendChild(link);
+    var badge = document.createElement("span");
+    badge.className = "footer-copied";
+    badge.setAttribute("role", "status");
+    badge.innerHTML = "COPIED <svg class=\"footer-copied-tick\" viewBox=\"0 0 12 12\" width=\"11\" height=\"11\" aria-hidden=\"true\"><path d=\"M2 6.5 4.8 9.3 10 3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+    row.appendChild(badge);
     link.setAttribute("aria-label", "Copy email hi@nambaodesign.com");
     link.addEventListener("click", function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -480,11 +493,11 @@
           window.location.href = link.href;
           return;
         }
-        link.classList.add("is-copied");
+        badge.classList.add("is-show");
         link.setAttribute("aria-label", "Copied hi@nambaodesign.com");
         clearTimeout(timer);
         timer = setTimeout(function () {
-          link.classList.remove("is-copied");
+          badge.classList.remove("is-show");
           link.setAttribute("aria-label", "Copy email hi@nambaodesign.com");
         }, 1800);
       });

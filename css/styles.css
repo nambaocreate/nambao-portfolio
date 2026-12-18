@@ -1218,26 +1218,34 @@ body:has(> .footer-curtain)::after {
 .footer-links a:focus-visible,
 .footer-email:focus-visible { text-decoration: underline; }
 
-/* Bấm email footer: copy xong thì chữ Copied thay email ngay tại chỗ,
-   cùng khung và cỡ chữ nên không nhảy layout. Email mờ đi, Copied hiện
-   lên, sau 1,8 giây JS gỡ class để trở lại bình thường. */
-.footer-email { position: relative; cursor: pointer; }
-.footer-email .roll-copy { transition: opacity 0.2s ease; }
-.footer-email::after {
-  content: "Copied";
+/* Bấm email footer: copy xong thì email giữ nguyên, nhãn COPIED kèm
+   dấu tick hiện bên phải email như card contact, sau 1,8 giây JS gỡ
+   class để ẩn đi. Nhãn nằm absolute ngoài luồng nên không nhảy
+   layout, hover roll của email giữ nguyên. */
+.footer-email { cursor: pointer; }
+.footer-email-row { position: relative; display: inline-block; }
+.footer-copied {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: calc(100% + 16px);
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  font-size: var(--fs-label);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  color: #8c3800;
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translate(-6px, -50%);
+  transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
 }
-.footer-email.is-copied .roll-copy { opacity: 0; }
-.footer-email.is-copied::after { opacity: 1; transform: none; }
+.footer-copied.is-show { opacity: 1; transform: translate(0, -50%); }
+.footer-copied-tick { flex: none; }
 @media (prefers-reduced-motion: reduce) {
-  .footer-email .roll-copy,
-  .footer-email::after { transition: none; }
+  .footer-copied { transition: none; }
 }
 
 /* Logo footer: chữ "nambao" font Sarina, tràn viền giống logo
@@ -1559,6 +1567,8 @@ body:has(> .footer-curtain)::after {
   .contact-email { font-size: 20px; line-height: 1.15; letter-spacing: -0.01em; }
   .contact-copied { font-size: 10px; height: 14px; gap: 4px; }
   .contact-copied-tick { width: 9px; height: 9px; }
+  .footer-copied { left: calc(100% + 10px); font-size: 10px; height: 14px; gap: 4px; }
+  .footer-copied-tick { width: 9px; height: 9px; }
   .contact-socials { gap: 8px; margin-top: 14px; }
   .contact-socials a { width: 32px; height: 32px; border-radius: 7px; }
   .contact-overlay .contact-socials img { width: 16px; height: 16px; }
