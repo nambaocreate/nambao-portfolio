@@ -180,6 +180,10 @@
 
 html { scroll-behavior: smooth; }
 
+/* Bôi đen chữ toàn site: nền cam đậm, chữ đen (Bảo chọn 18/12/2026) */
+::selection { background: #d15e15; color: #000; }
+::-moz-selection { background: #d15e15; color: #000; }
+
 body {
   font-family: var(--font);
   color: var(--ink);
