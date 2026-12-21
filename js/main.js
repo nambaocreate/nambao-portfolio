@@ -827,7 +827,11 @@
      quanh bon canh kieu DVD ngay xua, moi lan cham canh doi
      mau trong palette cua web. Bat ky tuong tac nao cung thoat
      ngay va tra trang ve dung vi tri cuon cu. Tab an thi khong
-     vao idle. prefers-reduced-motion thi khong chay han. */
+     vao idle. Section dang hien ma co video, hoac video nguoi
+     dung tu bam phat dang chay, thi khong dem idle de khong
+     cat ngang luc dang xem. Roi section do hoac video dung
+     thi dem lai 30 giay tu dau. prefers-reduced-motion thi
+     khong chay han. */
   if (!reduceMotion) {
     /* ?saver trong URL: vao screensaver sau 1 giay (de xem thu). */
     var IDLE_MS = /[?&]saver\b/.test(location.search) ? 1000 : 30000;
@@ -938,8 +942,128 @@
       rafId = requestAnimationFrame(step);
     };
 
+    /* Khoa idle khi dang o section co video. Video tu phat
+       trang tri (mp4 autoplay, Vimeo autoplay) chi khoa khi
+       section cua no dang trong khung nhin, vi no chay ke ca
+       khi da cuon qua. Video nguoi dung tu bam phat, video
+       fullscreen va picture-in-picture thi khoa trong luc
+       dang phat du section da cuon khoi khung nhin. */
+    var visibleVideoSections = new Set();
+    var playingVideos = new Set();
+    var videoSaverBlocked = function () {
+      if (visibleVideoSections.size > 0 || playingVideos.size > 0) return true;
+      var fs = document.fullscreenElement;
+      return !!(fs && (fs.tagName === "VIDEO" || fs.tagName === "IFRAME"));
+    };
+    var refreshVideoSaverGuard = function () {
+      if (videoSaverBlocked()) {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = null;
+        if (saverOn) exitSaver();
+      } else if (!document.hidden && !saverOn) {
+        armIdle();
+      }
+    };
+    var setupVideoSaverGuard = function () {
+      var media = Array.prototype.slice.call(document.querySelectorAll(
+        "video, iframe[src*='player.vimeo.com'], iframe[src*='youtube.com/embed'], iframe[src*='youtube-nocookie.com/embed']"
+      ));
+      if (!media.length) return;
+
+      var sections = [];
+      media.forEach(function (el) {
+        var section = el.closest("section") || el.closest("figure") || el;
+        if (sections.indexOf(section) === -1) sections.push(section);
+      });
+      if ("IntersectionObserver" in window) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) visibleVideoSections.add(entry.target);
+            else visibleVideoSections.delete(entry.target);
+          });
+          refreshVideoSaverGuard();
+        }, { threshold: 0 });
+        sections.forEach(function (section) { sectionObserver.observe(section); });
+      } else {
+        var checkSections = function () {
+          sections.forEach(function (section) {
+            var rect = section.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight) visibleVideoSections.add(section);
+            else visibleVideoSections.delete(section);
+          });
+          refreshVideoSaverGuard();
+        };
+        window.addEventListener("scroll", checkSections, { passive: true });
+        window.addEventListener("resize", checkSections);
+        checkSections();
+      }
+
+      media.forEach(function (el) {
+        if (el.tagName !== "VIDEO") return;
+        var markPlaying = function () {
+          if (!el.autoplay || document.pictureInPictureElement === el ||
+              document.fullscreenElement === el) playingVideos.add(el);
+          refreshVideoSaverGuard();
+        };
+        var markStopped = function () {
+          playingVideos.delete(el);
+          refreshVideoSaverGuard();
+        };
+        el.addEventListener("play", markPlaying);
+        el.addEventListener("playing", markPlaying);
+        el.addEventListener("pause", markStopped);
+        el.addEventListener("ended", markStopped);
+        el.addEventListener("enterpictureinpicture", markPlaying);
+        el.addEventListener("leavepictureinpicture", function () {
+          if (el.autoplay) playingVideos.delete(el);
+          refreshVideoSaverGuard();
+        });
+        if (!el.paused && !el.ended) markPlaying();
+      });
+
+      /* Vimeo khong tu phat: nghe su kien play, pause qua
+         postMessage cua player. Iframe Vimeo can api=1 trong
+         src de nhan lenh dang ky su kien. */
+      var vimeoFrames = media.filter(function (el) {
+        return el.tagName === "IFRAME" &&
+          (el.getAttribute("src") || "").indexOf("player.vimeo.com") !== -1;
+      });
+      if (vimeoFrames.length) {
+        window.addEventListener("message", function (e) {
+          if (e.origin !== "https://player.vimeo.com") return;
+          var frame = null;
+          vimeoFrames.forEach(function (el) {
+            if (el.contentWindow === e.source) frame = el;
+          });
+          if (!frame) return;
+          var data = e.data;
+          if (typeof data === "string") {
+            try { data = JSON.parse(data); } catch (err) { return; }
+          }
+          if (!data || !data.event) return;
+          if (data.event === "ready") {
+            ["play", "pause", "ended"].forEach(function (name) {
+              frame.contentWindow.postMessage(JSON.stringify({
+                method: "addEventListener", value: name
+              }), "https://player.vimeo.com");
+            });
+          } else if (data.event === "play") {
+            var src = frame.getAttribute("src") || "";
+            if (!/[?&]autoplay=1\b/.test(src) || document.fullscreenElement === frame) {
+              playingVideos.add(frame);
+            }
+            refreshVideoSaverGuard();
+          } else if (data.event === "pause" || data.event === "ended") {
+            playingVideos.delete(frame);
+            refreshVideoSaverGuard();
+          }
+        });
+      }
+      document.addEventListener("fullscreenchange", refreshVideoSaverGuard);
+    };
+
     var enterSaver = function () {
-      if (saverOn || document.hidden) return;
+      if (saverOn || document.hidden || videoSaverBlocked()) return;
       saverOn = true;
       saverLeaving = false;
       savedScrollY = window.scrollY;
@@ -1011,7 +1135,8 @@
 
     var armIdle = function () {
       if (idleTimer) clearTimeout(idleTimer);
-      if (document.hidden) return;
+      idleTimer = null;
+      if (document.hidden || videoSaverBlocked()) return;
       idleTimer = setTimeout(enterSaver, IDLE_MS);
     };
     var lastArm = 0;
@@ -1049,6 +1174,7 @@
       by = Math.max(0, Math.min(by, window.innerHeight - ballSize));
       placeBall();
     });
+    setupVideoSaverGuard();
     armIdle();
   }
 })();
